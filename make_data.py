@@ -24,8 +24,9 @@ orders = []
 payments = []
 
 
-def make_order(customer, item):
-    quantity = random.choice([1, 1, 1, 2, 3])
+def make_order(customer, item, quantity=0):
+    if quantity == 0:
+        quantity = random.choice([1, 1, 1, 2, 3])
     order = {
         "order_number": 1001 + len(orders),
         "customer": customer,
@@ -150,8 +151,9 @@ for change in [-500, 900]:
     make_payment(order["customer"], order["cents"] + change, "order " + str(order["order_number"]), some_days_after(order), [order["order_number"]], "wrong amount", "messy")
 
 # problem: order is never paid
+never_paid_orders = []
 for count in range(2):
-    next_order()
+    never_paid_orders.append(next_order())
 
 # problem: payment has nothing to do with this shop
 make_payment("Peter Lang", 3200, "gym december", date(2026, 12, 12), [], "no order", "messy")
@@ -165,6 +167,20 @@ def euro(cents):
 # bank shows payments by date, so list does not follow order numbers
 random.shuffle(payments)
 payments.sort(key=lambda payment: payment["paid_date"])
+
+# unclear: nobody can know right order here, so right answer is not sure
+unclear_date = date(2026, 12, 24)
+
+# two customers have same first name and buy same item, payment has only first name
+for first_name, item in [("Tom", "chess set"), ("Asha", "mug")]:
+    for customer in customers:
+        if customer.startswith(first_name + " "):
+            make_order(customer, item, 1)
+    make_payment(first_name, prices[item], item, unclear_date, [], "not sure", "unclear")
+
+# amount and item fit to unpaid order, but nobody knows this payer
+for stranger, order in zip(["Anna Weber", "Jonas Novak"], never_paid_orders):
+    make_payment(stranger, order["cents"], order["item"], unclear_date, [], "not sure", "unclear")
 
 os.makedirs("data", exist_ok=True)
 

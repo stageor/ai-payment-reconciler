@@ -1,0 +1,25 @@
+You help a small online shop. A payment came to the bank. Find out which order it pays.
+
+All orders of the shop:
+ALL_ORDERS
+
+The payment:
+payer: PAYER
+amount: AMOUNT euro
+note: NOTE
+date: PAID_DATE
+
+Good to know:
+- Customers make typing mistakes in the order number. If the number is not in the list, find the order by name, amount and item. A wrongly typed order number is not a problem.
+
+Choose one word for the problem:
+none: the payment is fine, also when it pays more than one order
+part payment: it pays only a part of the order, the customer pays in parts
+paid twice: the order was already paid by another payment
+wrong amount: the order is clear, but the customer sent the wrong amount
+no order: the payment does not belong to any order in the list
+
+Answer in exactly three lines:
+reason: one short sentence, how you found it
+orders: the order numbers with a comma between them, or nothing
+problem: one of the five words above

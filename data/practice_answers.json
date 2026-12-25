@@ -332,5 +332,29 @@
         ],
         "problem": "wrong amount",
         "kind": "messy"
+    },
+    {
+        "payment_number": "P43",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
+    },
+    {
+        "payment_number": "P44",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
+    },
+    {
+        "payment_number": "P45",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
+    },
+    {
+        "payment_number": "P46",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
     }
 ]

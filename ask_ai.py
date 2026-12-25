@@ -1,0 +1,184 @@
+import json
+import os
+import sys
+import time
+
+from openai import APIConnectionError, OpenAI
+
+from checks import check_answer
+from database import open_database
+
+model_name = "gemma4:12b"
+
+# questions are saved in questions folder
+best_question = "4_not_sure"
+
+# ai runs on this laptop, so no real key is needed
+local_ai = OpenAI(base_url="http://localhost:11434/v1", api_key="not-needed")
+
+
+def write_order_list(database):
+    orders = database.execute(
+        """
+        select order_number, customer, item, quantity, amount, order_date,
+            order_number in (select order_number from results where found_by = 'rule') as paid
+        from orders
+        order by order_number
+        """
+    ).fetchall()
+
+    order_lines = []
+    for order_number, customer, item, quantity, amount, order_date, paid in orders:
+        paid_word = "not paid yet"
+        if paid:
+            paid_word = "already paid"
+        order_lines.append(f"{order_number}, {customer}, {quantity} x {item}, {amount} euro, {order_date}, {paid_word}")
+    return "\n".join(order_lines)
+
+
+def write_payment_list(payments):
+    payment_lines = []
+    for payment_number, payer, amount, note, paid_date in payments:
+        payment_lines.append(f"{payer}, {amount} euro, {note}, {paid_date}")
+    return "\n".join(payment_lines)
+
+
+def ask_ai(question):
+    answer = local_ai.chat.completions.create(
+        model=model_name,
+        reasoning_effort="none",
+        # zero means same question should get same answer each time
+        temperature=0,
+        # stops answer that never ends, normal answer is much shorter
+        max_tokens=400,
+        messages=[{"role": "user", "content": question}],
+    )
+    answer_text = answer.choices[0].message.content
+    if answer_text is None:
+        answer_text = ""
+    # second number says how long question was
+    return answer_text, answer.usage.prompt_tokens
+
+
+def read_answer(answer_text):
+    order_numbers = []
+    problem = ""
+
+    for line in answer_text.lower().replace("*", "").splitlines():
+        line = line.strip()
+        if line.startswith("orders:"):
+            order_numbers = []
+            for word in line.replace("orders:", "").replace(",", " ").split():
+                word = word.strip("[]().#")
+                if word.isdigit() and int(word) not in order_numbers:
+                    order_numbers.append(int(word))
+        if line.startswith("problem:"):
+            problem = line.replace("problem:", "").strip(" .")
+
+    return order_numbers, problem
+
+
+def read_orders(database):
+    orders = {}
+    rows = database.execute("select order_number, customer, item, amount from orders").fetchall()
+    for order_number, customer, item, amount in rows:
+        orders[order_number] = {"customer": customer, "item": item, "amount": amount}
+    return orders
+
+
+def read_paid_orders(database):
+    paid_orders = []
+    for (order_number,) in database.execute("select order_number from results where problem = 'none'").fetchall():
+        paid_orders.append(order_number)
+    return paid_orders
+
+
+# this part runs only when this file is started directly
+if __name__ == "__main__":
+    question_name = best_question
+    if len(sys.argv) > 1:
+        question_name = sys.argv[1]
+
+    with open("questions/" + question_name + ".txt") as question_file:
+        empty_question = question_file.read()
+
+    os.makedirs("ai_answers", exist_ok=True)
+    saved_answers = []
+
+    with open_database() as database:
+        # old ai answers are removed, answers of rules stay
+        database.execute("delete from results where found_by = 'ai'")
+        order_list = write_order_list(database)
+
+        orders = read_orders(database)
+        paid_orders = read_paid_orders(database)
+
+        left_over = database.execute(
+            """
+            select payment_number, payer, amount, note, paid_date
+            from payments
+            where payment_number not in (select payment_number from results)
+            order by payment_number
+            """
+        ).fetchall()
+
+        payment_list = write_payment_list(left_over)
+
+        print("question:", question_name)
+        print("ai reads", len(left_over), "payments, please wait...")
+        print()
+
+        for payment_number, payer, amount, note, paid_date in left_over:
+            question = empty_question.replace("ALL_ORDERS", order_list)
+            question = question.replace("WAITING_PAYMENTS", payment_list)
+            question = question.replace("PAYER", payer)
+            question = question.replace("AMOUNT", str(amount))
+            question = question.replace("PAID_DATE", str(paid_date))
+            question = question.replace("NOTE", note)
+
+            start_time = time.time()
+            try:
+                answer_text, question_length = ask_ai(question)
+            except APIConnectionError:
+                sys.exit("ai is not running. open ollama app and start again.")
+            seconds = round(time.time() - start_time, 1)
+
+            order_numbers, problem = read_answer(answer_text)
+            payment = {"payer": payer, "amount": amount, "note": note}
+            why_not_sure = check_answer(order_numbers, problem, payment, orders, paid_orders)
+            if why_not_sure != "":
+                order_numbers = []
+                problem = "not sure"
+            if problem == "none":
+                paid_orders = paid_orders + order_numbers
+
+            # no order and not sure are saved with empty order number
+            for order_number in order_numbers or [None]:
+                database.execute(
+                    "insert into results (payment_number, order_number, problem, found_by) values (%s, %s, %s, 'ai')",
+                    (payment_number, order_number, problem),
+                )
+            # saved after each answer, so nothing is lost if program stops
+            database.commit()
+
+            saved_answers.append(
+                {
+                    "payment_number": payment_number,
+                    "payer": payer,
+                    "amount": str(amount),
+                    "note": note,
+                    "orders": order_numbers,
+                    "problem": problem,
+                    "why_not_sure": why_not_sure,
+                    "ai_words": answer_text,
+                    "seconds": seconds,
+                    "question_length": question_length,
+                }
+            )
+            with open("ai_answers/" + question_name + ".json", "w") as answers_file:
+                json.dump(saved_answers, answers_file, indent=2)
+
+            print(payment_number, " ", payer.ljust(12), note.ljust(26), "->", order_numbers, problem, " ", why_not_sure)
+
+    print()
+    print("finished")
