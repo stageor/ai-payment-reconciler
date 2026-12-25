@@ -1,0 +1,434 @@
+[
+  {
+    "payment_number": "E02",
+    "payer": "Lucia Romano",
+    "amount": "66.80",
+    "note": "order 2052",
+    "orders": [
+      2025
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The order number 2052 is not in the list, but Lucia Romano has an order for 66.80 euro (order 2025) for 2 x board game.\norders: 2025\nproblem: none",
+    "seconds": 28.5,
+    "question_length": 3091
+  },
+  {
+    "payment_number": "E03",
+    "payer": "Olga I.",
+    "amount": "9.30",
+    "note": "paid the plant pot",
+    "orders": [
+      2017
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches Olga Ivanova's order 2017 for a plant pot of 9.30 euro.\norders: 2017\nproblem: none",
+    "seconds": 23.4,
+    "question_length": 3089
+  },
+  {
+    "payment_number": "E04",
+    "payer": "Samuel Owusu",
+    "amount": "15.00",
+    "note": "order 2006",
+    "orders": [
+      2027
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment is for order 2027, as the customer and amount match but the order number provided (2006) is incorrect.\norders: 2027\nproblem: none",
+    "seconds": 6.3,
+    "question_length": 3092
+  },
+  {
+    "payment_number": "E05",
+    "payer": "Jin Prak",
+    "amount": "66.80",
+    "note": "board game",
+    "orders": [
+      2023
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches order 2023 for Jin Park, which is a board game for 66.80 euro.\norders: 2023\nproblem: none",
+    "seconds": 5.3,
+    "question_length": 3087
+  },
+  {
+    "payment_number": "E06",
+    "payer": "NIAMH KELLY",
+    "amount": "64.00",
+    "note": "jacket november",
+    "orders": [
+      2018
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches order 2018 for Niamh Kelly, which is a jacket for 64.00 euro.\norders: 2018\nproblem: none",
+    "seconds": 5.4,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E08",
+    "payer": "M. Cruz",
+    "amount": "38.80",
+    "note": "for my new blanket",
+    "orders": [
+      2014
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches Mateo Cruz's order 2014 for a blanket of 38.80 euro.\norders: 2014\nproblem: none",
+    "seconds": 4.8,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E10",
+    "payer": "Rohan Gupta",
+    "amount": "53.40",
+    "note": "order 2039",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "money does not fit",
+    "ai_words": "reason: The payment matches order 2039 exactly in name, amount, and item, despite the note being slightly different from the order date.\norders: 2039\nproblem: none",
+    "seconds": 6.6,
+    "question_length": 3091
+  },
+  {
+    "payment_number": "E11",
+    "payer": "K. Cruz",
+    "amount": "11.20",
+    "note": "lunch box of my cousin Mateo",
+    "orders": [
+      2021
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches Mateo Cruz's order for a lunch box of 11.20 euro.\norders: 2021\nproblem: none",
+    "seconds": 5.1,
+    "question_length": 3092
+  },
+  {
+    "payment_number": "E12",
+    "payer": "Lucia R.",
+    "amount": "9.30",
+    "note": "money for plant pot",
+    "orders": [
+      2016
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the name, amount, and item for order 2016.\norders: 2016\nproblem: none",
+    "seconds": 5.1,
+    "question_length": 3089
+  },
+  {
+    "payment_number": "E13",
+    "payer": "B. Park",
+    "amount": "42.50",
+    "note": "keyboard of my cousin Jin",
+    "orders": [
+      2020
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the name Jin Park, the amount 42.50 euro, and the item keyboard for order 2020.\norders: 2020\nproblem: none",
+    "seconds": 5.7,
+    "question_length": 3091
+  },
+  {
+    "payment_number": "E14",
+    "payer": "S. Burke",
+    "amount": "15.00",
+    "note": "gift for Declan",
+    "orders": [
+      2019
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 15.00 euro from S. Burke for a gift for Declan matches order 2019 (Declan Burke, 1 x scarf, 15.00 euro).\norders: 2019\nproblem: none",
+    "seconds": 7.4,
+    "question_length": 3089
+  },
+  {
+    "payment_number": "E15",
+    "payer": "Conor Daly",
+    "amount": "7.30",
+    "note": "plant pot",
+    "orders": [
+      2040
+    ],
+    "problem": "wrong amount",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 7.30 euro for a plant pot matches the price of order 2040 (9.30 euro) but the amount is incorrect.\norders: 2040\nproblem: wrong amount",
+    "seconds": 6.3,
+    "question_length": 3086
+  },
+  {
+    "payment_number": "E18",
+    "payer": "Elif Demir",
+    "amount": "115.25",
+    "note": "all three orders",
+    "orders": [
+      2032,
+      2033,
+      2034
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 115.25 euro matches the sum of Elif Demir's three orders (11.20 + 65.25 + 38.80).\norders: 2032, 2033, 2034\nproblem: none",
+    "seconds": 6.9,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E21",
+    "payer": "Rosa Martins",
+    "amount": "42.70",
+    "note": "my 2 orders",
+    "orders": [
+      2028,
+      2029
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 42.70 euro matches the sum of orders 2028 (33.40) and 2029 (9.30) for Rosa Martins.\norders: 2028, 2029\nproblem: none",
+    "seconds": 5.8,
+    "question_length": 3089
+  },
+  {
+    "payment_number": "E22",
+    "payer": "Anton Berg",
+    "amount": "40.50",
+    "note": "cap + kettle",
+    "orders": [
+      2030,
+      2031
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 40.50 euro matches the sum of order 2030 (12.60 euro) and order 2031 (27.90 euro) for Anton Berg.\norders: 2030, 2031\nproblem: none",
+    "seconds": 6.3,
+    "question_length": 3088
+  },
+  {
+    "payment_number": "E23",
+    "payer": "Hannah Schmidt",
+    "amount": "83.70",
+    "note": "order 2042",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "money does not fit",
+    "ai_words": "reason: The payment is for order 2024, as the customer Hannah Schmidt provided the correct amount for that order, but the note refers to a different order number.\norders: 2024\nproblem: wrong amount",
+    "seconds": 7.3,
+    "question_length": 3091
+  },
+  {
+    "payment_number": "E25",
+    "payer": "DECLAN BURKE",
+    "amount": "25.20",
+    "note": "paid the cap",
+    "orders": [
+      2013
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches order 2013 for a cap by Declan Burke for the exact amount of 25.20 euro.\norders: 2013\nproblem: none",
+    "seconds": 5.7,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E26",
+    "payer": "Conor Daly",
+    "amount": "32.94",
+    "note": "deposit for 2036",
+    "orders": [
+      2036
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 32.94 euro is a partial payment for order 2036 (109.80 euro) as stated in the note.\norders: 2036\nproblem: part payment",
+    "seconds": 6.5,
+    "question_length": 3092
+  },
+  {
+    "payment_number": "E27",
+    "payer": "Burke Declan",
+    "amount": "128.00",
+    "note": "for the jacket",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "order 2038 is already paid",
+    "ai_words": "reason: The payment matches order 2038 exactly in name, amount, and item.\norders: 2038\nproblem: none",
+    "seconds": 4.3,
+    "question_length": 3089
+  },
+  {
+    "payment_number": "E28",
+    "payer": "Ines Duarte",
+    "amount": "27.50",
+    "note": "concert ticket",
+    "orders": [],
+    "problem": "no order",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment is for a concert ticket and does not match any product or order in the shop's records.\norders: \nproblem: no order",
+    "seconds": 5.0,
+    "question_length": 3088
+  },
+  {
+    "payment_number": "E31",
+    "payer": "Hannah Scmhidt",
+    "amount": "27.90",
+    "note": "plant pot",
+    "orders": [
+      2022
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches order 2022 for Hannah Schmidt, which is a plant pot for 27.90 euro.\norders: 2022\nproblem: none",
+    "seconds": 4.6,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E35",
+    "payer": "Lucia Romano",
+    "amount": "7.50",
+    "note": "part 1 of 2035",
+    "orders": [
+      2035
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment is a partial payment for order 2035, which costs 15.00 euro.\norders: 2035\nproblem: part payment",
+    "seconds": 4.5,
+    "question_length": 3093
+  },
+  {
+    "payment_number": "E36",
+    "payer": "Conor Daly",
+    "amount": "45.00",
+    "note": "order 2012",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "ai is not sure",
+    "ai_words": "reason: The customer Conor Daly paid for order 2012, which belongs to Amina Yusuf.\norders: 2012\nproblem: not sure",
+    "seconds": 4.7,
+    "question_length": 3091
+  },
+  {
+    "payment_number": "E38",
+    "payer": "S. Owusu",
+    "amount": "38.80",
+    "note": "money for blanket",
+    "orders": [
+      2015
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches Samuel Owusu's order 2015 for a blanket of 38.80 euro.\norders: 2015\nproblem: none",
+    "seconds": 4.6,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E40",
+    "payer": "C. Daly",
+    "amount": "76.86",
+    "note": "remaining money for speaker",
+    "orders": [
+      2036
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 76.86 euro is the remaining balance for order 2036 (109.80 - 32.94 = 76.86) after a previous deposit.\norders: 2036\nproblem: part payment",
+    "seconds": 6.1,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E41",
+    "payer": "Victor Hale",
+    "amount": "450.00",
+    "note": "rent december",
+    "orders": [],
+    "problem": "no order",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment is for rent and does not correspond to any order in the shop's list.\norders: \nproblem: no order",
+    "seconds": 4.7,
+    "question_length": 3088
+  },
+  {
+    "payment_number": "E42",
+    "payer": "Nolan",
+    "amount": "38.80",
+    "note": "blanket",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "order 2046 fits too",
+    "ai_words": "reason: The payment matches Ciara Nolan's order for a blanket of 38.80 euro.\norders: 2045\nproblem: none",
+    "seconds": 5.0,
+    "question_length": 3085
+  },
+  {
+    "payment_number": "E43",
+    "payer": "Lucia R.",
+    "amount": "7.50",
+    "note": "part 2 of scarf",
+    "orders": [
+      2035
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The customer paid 15.00 euro for a scarf in two parts, and this is the second payment of 7.50 euro.\norders: 2035\nproblem: part payment",
+    "seconds": 6.5,
+    "question_length": 3090
+  },
+  {
+    "payment_number": "E44",
+    "payer": "Peter",
+    "amount": "12.60",
+    "note": "cap",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "order 2047 fits too",
+    "ai_words": "reason: The payment matches Peter Kovacs' order for a cap of 12.60 euro.\norders: 2048\nproblem: none",
+    "seconds": 5.5,
+    "question_length": 3085
+  },
+  {
+    "payment_number": "E45",
+    "payer": "Marek Dvorak",
+    "amount": "9.30",
+    "note": "plant pot",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "ai is not sure",
+    "ai_words": "reason: The payment matches the item and amount for order 2017, but the name Marek Dvorak does not match Olga Ivanova.\norders: 2017\nproblem: not sure",
+    "seconds": 5.6,
+    "question_length": 3088
+  },
+  {
+    "payment_number": "E46",
+    "payer": "N. Kelly",
+    "amount": "14.20",
+    "note": "lunch box november",
+    "orders": [
+      2041
+    ],
+    "problem": "wrong amount",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches Niamh Kelly's order 2041 for a lunch box, but the amount 14.20 euro is incorrect as the order is 11.20 euro.\norders: 2041\nproblem: wrong amount",
+    "seconds": 7.2,
+    "question_length": 3089
+  },
+  {
+    "payment_number": "E47",
+    "payer": "Julia Sand",
+    "amount": "9.30",
+    "note": "plant pot",
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "ai is not sure",
+    "ai_words": "reason: The payment matches the item and amount for order 2017, but the name Julia Sand does not match Olga Ivanova.\norders: \nproblem: not sure",
+    "seconds": 5.2,
+    "question_length": 3086
+  }
+]
