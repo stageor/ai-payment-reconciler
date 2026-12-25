@@ -1,0 +1,48 @@
+payment_number,payer,amount,note,paid_date
+E01,Jin Park,64.00,order 2007,2026-11-01
+E02,Lucia Romano,66.80,order 2052,2026-11-02
+E03,Olga I.,9.30,paid the plant pot,2026-11-03
+E04,Samuel Owusu,15.00,order 2006,2026-11-04
+E05,Jin Prak,66.80,board game,2026-11-05
+E06,NIAMH KELLY,64.00,jacket november,2026-11-06
+E07,Yuki Tanaka,85.00,nr 2001,2026-11-06
+E08,M. Cruz,38.80,for my new blanket,2026-11-07
+E09,Yuki Tanaka,45.00,nr 2011,2026-11-08
+E10,Rohan Gupta,53.40,order 2039,2026-11-09
+E11,K. Cruz,11.20,lunch box of my cousin Mateo,2026-11-09
+E12,Lucia R.,9.30,money for plant pot,2026-11-10
+E13,B. Park,42.50,keyboard of my cousin Jin,2026-11-12
+E14,S. Burke,15.00,gift for Declan,2026-11-12
+E15,Conor Daly,7.30,plant pot,2026-11-13
+E16,Amina Yusuf,27.90,nr 2012,2026-11-13
+E17,Niamh Kelly,27.90,nr 2009,2026-11-14
+E18,Elif Demir,115.25,all three orders,2026-11-14
+E19,Declan Burke,128.00,order 2038,2026-11-16
+E20,Olga Ivanova,30.00,order 2004,2026-11-17
+E21,Rosa Martins,42.70,my 2 orders,2026-11-17
+E22,Anton Berg,40.50,cap + kettle,2026-11-17
+E23,Hannah Schmidt,83.70,order 2042,2026-11-17
+E24,Yuki Tanaka,24.15,order 2037,2026-11-17
+E25,DECLAN BURKE,25.20,paid the cap,2026-11-17
+E26,Conor Daly,32.94,deposit for 2036,2026-11-18
+E27,Burke Declan,128.00,for the jacket,2026-11-18
+E28,Ines Duarte,27.50,concert ticket,2026-11-18
+E29,Yuki Tanaka,24.15,order 2037,2026-11-19
+E30,Hannah Schmidt,66.80,nr 2006,2026-11-19
+E31,Hannah Scmhidt,27.90,plant pot,2026-11-20
+E32,Priya Menon,192.00,invoice 2003,2026-11-20
+E33,Amina Yusuf,25.20,order 2002,2026-11-20
+E34,Rohan Gupta,85.00,nr 2008,2026-11-21
+E35,Lucia Romano,7.50,part 1 of 2035,2026-11-21
+E36,Conor Daly,45.00,order 2012,2026-11-21
+E37,Priya Menon,27.90,invoice 2005,2026-11-21
+E38,S. Owusu,38.80,money for blanket,2026-11-22
+E39,Hannah Schmidt,24.15,2010 thank you,2026-11-22
+E40,C. Daly,76.86,remaining money for speaker,2026-11-22
+E41,Victor Hale,450.00,rent december,2026-11-24
+E42,Nolan,38.80,blanket,2026-11-25
+E43,Lucia R.,7.50,part 2 of scarf,2026-11-25
+E44,Peter,12.60,cap,2026-11-25
+E45,Marek Dvorak,9.30,plant pot,2026-11-26
+E46,N. Kelly,14.20,lunch box november,2026-11-26
+E47,Julia Sand,9.30,plant pot,2026-11-26

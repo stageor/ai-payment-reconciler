@@ -1,0 +1,370 @@
+[
+    {
+        "payment_number": "E01",
+        "orders": [
+            2007
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E02",
+        "orders": [
+            2025
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E03",
+        "orders": [
+            2017
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E04",
+        "orders": [
+            2027
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E05",
+        "orders": [
+            2023
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E06",
+        "orders": [
+            2018
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E07",
+        "orders": [
+            2001
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E08",
+        "orders": [
+            2014
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E09",
+        "orders": [
+            2011
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E10",
+        "orders": [
+            2039
+        ],
+        "problem": "wrong amount",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E11",
+        "orders": [
+            2021
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E12",
+        "orders": [
+            2016
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E13",
+        "orders": [
+            2020
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E14",
+        "orders": [
+            2019
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E15",
+        "orders": [
+            2040
+        ],
+        "problem": "wrong amount",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E16",
+        "orders": [
+            2012
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E17",
+        "orders": [
+            2009
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E18",
+        "orders": [
+            2032,
+            2033,
+            2034
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E19",
+        "orders": [
+            2038
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E20",
+        "orders": [
+            2004
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E21",
+        "orders": [
+            2028,
+            2029
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E22",
+        "orders": [
+            2030,
+            2031
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E23",
+        "orders": [
+            2024
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E24",
+        "orders": [
+            2037
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E25",
+        "orders": [
+            2013
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E26",
+        "orders": [
+            2036
+        ],
+        "problem": "part payment",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E27",
+        "orders": [
+            2038
+        ],
+        "problem": "paid twice",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E28",
+        "orders": [],
+        "problem": "no order",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E29",
+        "orders": [
+            2037
+        ],
+        "problem": "paid twice",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E30",
+        "orders": [
+            2006
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E31",
+        "orders": [
+            2022
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E32",
+        "orders": [
+            2003
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E33",
+        "orders": [
+            2002
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E34",
+        "orders": [
+            2008
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E35",
+        "orders": [
+            2035
+        ],
+        "problem": "part payment",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E36",
+        "orders": [
+            2026
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E37",
+        "orders": [
+            2005
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E38",
+        "orders": [
+            2015
+        ],
+        "problem": "none",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E39",
+        "orders": [
+            2010
+        ],
+        "problem": "none",
+        "kind": "easy"
+    },
+    {
+        "payment_number": "E40",
+        "orders": [
+            2036
+        ],
+        "problem": "part payment",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E41",
+        "orders": [],
+        "problem": "no order",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E42",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
+    },
+    {
+        "payment_number": "E43",
+        "orders": [
+            2035
+        ],
+        "problem": "part payment",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E44",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
+    },
+    {
+        "payment_number": "E45",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
+    },
+    {
+        "payment_number": "E46",
+        "orders": [
+            2041
+        ],
+        "problem": "wrong amount",
+        "kind": "messy"
+    },
+    {
+        "payment_number": "E47",
+        "orders": [],
+        "problem": "not sure",
+        "kind": "unclear"
+    }
+]

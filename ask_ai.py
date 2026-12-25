@@ -99,6 +99,11 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         question_name = sys.argv[1]
 
+    # exam runs three times, so each run needs own file name
+    answers_name = question_name
+    if len(sys.argv) > 2:
+        answers_name = sys.argv[2]
+
     with open("questions/" + question_name + ".txt") as question_file:
         empty_question = question_file.read()
 
@@ -175,7 +180,7 @@ if __name__ == "__main__":
                     "question_length": question_length,
                 }
             )
-            with open("ai_answers/" + question_name + ".json", "w") as answers_file:
+            with open("ai_answers/" + answers_name + ".json", "w") as answers_file:
                 json.dump(saved_answers, answers_file, indent=2)
 
             print(payment_number, " ", payer.ljust(12), note.ljust(26), "->", order_numbers, problem, " ", why_not_sure)

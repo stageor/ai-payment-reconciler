@@ -1,0 +1,49 @@
+order_number,customer,item,quantity,amount,order_date
+2001,Yuki Tanaka,keyboard,2,85.00,2026-11-05
+2002,Amina Yusuf,cap,2,25.20,2026-11-16
+2003,Priya Menon,jacket,3,192.00,2026-11-20
+2004,Olga Ivanova,scarf,2,30.00,2026-11-14
+2005,Priya Menon,kettle,1,27.90,2026-11-19
+2006,Hannah Schmidt,board game,2,66.80,2026-11-19
+2007,Jin Park,jacket,1,64.00,2026-11-01
+2008,Rohan Gupta,keyboard,2,85.00,2026-11-18
+2009,Niamh Kelly,kettle,1,27.90,2026-11-12
+2010,Hannah Schmidt,tripod,1,24.15,2026-11-18
+2011,Yuki Tanaka,scarf,3,45.00,2026-11-04
+2012,Amina Yusuf,plant pot,3,27.90,2026-11-13
+2013,Declan Burke,cap,2,25.20,2026-11-12
+2014,Mateo Cruz,blanket,1,38.80,2026-11-05
+2015,Samuel Owusu,blanket,1,38.80,2026-11-21
+2016,Lucia Romano,plant pot,1,9.30,2026-11-07
+2017,Olga Ivanova,plant pot,1,9.30,2026-11-02
+2018,Niamh Kelly,jacket,1,64.00,2026-11-04
+2019,Declan Burke,scarf,1,15.00,2026-11-09
+2020,Jin Park,keyboard,1,42.50,2026-11-08
+2021,Mateo Cruz,lunch box,1,11.20,2026-11-06
+2022,Hannah Schmidt,plant pot,3,27.90,2026-11-17
+2023,Jin Park,board game,2,66.80,2026-11-02
+2024,Hannah Schmidt,kettle,3,83.70,2026-11-13
+2025,Lucia Romano,board game,2,66.80,2026-11-02
+2026,Conor Daly,scarf,3,45.00,2026-11-19
+2027,Samuel Owusu,scarf,1,15.00,2026-11-01
+2028,Rosa Martins,board game,1,33.40,2026-11-06
+2029,Rosa Martins,plant pot,1,9.30,2026-11-16
+2030,Anton Berg,cap,1,12.60,2026-11-16
+2031,Anton Berg,kettle,1,27.90,2026-11-14
+2032,Elif Demir,lunch box,1,11.20,2026-11-13
+2033,Elif Demir,yoga mat,3,65.25,2026-11-11
+2034,Elif Demir,blanket,1,38.80,2026-11-05
+2035,Lucia Romano,scarf,1,15.00,2026-11-21
+2036,Conor Daly,speaker,2,109.80,2026-11-14
+2037,Yuki Tanaka,tripod,1,24.15,2026-11-14
+2038,Declan Burke,jacket,2,128.00,2026-11-13
+2039,Rohan Gupta,speaker,1,54.90,2026-11-07
+2040,Conor Daly,plant pot,1,9.30,2026-11-09
+2041,Niamh Kelly,lunch box,1,11.20,2026-11-21
+2042,Samuel Owusu,plant pot,1,9.30,2026-11-05
+2043,Yuki Tanaka,plant pot,1,9.30,2026-11-07
+2044,Lucia Romano,blanket,1,38.80,2026-11-18
+2045,Ciara Nolan,blanket,1,38.80,2026-11-10
+2046,Emma Nolan,blanket,1,38.80,2026-11-02
+2047,Peter Nowak,cap,1,12.60,2026-11-01
+2048,Peter Kovacs,cap,1,12.60,2026-11-06
