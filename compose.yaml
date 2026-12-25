@@ -13,3 +13,19 @@ services:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "shop", "-d", "shop"]
       interval: 2s
       retries: 30
+
+  tool:
+    build: .
+    depends_on:
+      database:
+        # tool waits until database is ready
+        condition: service_healthy
+    environment:
+      # inside docker database has its own name and normal door 5432
+      DATABASE_HOST: database
+      DATABASE_PORT: "5432"
+      # ai runs on laptop outside docker, because there it can use graphics chip
+      AI_ADDRESS: http://host.docker.internal:11434/v1
+    extra_hosts:
+      # mac knows this name already, linux needs this line
+      - "host.docker.internal:host-gateway"

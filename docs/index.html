@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Payment Reconciler</title>
+<meta name="description" content="Money arrived. Find the order it pays, then compare your answer with the AI Payment Reconciler.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d0f'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23f3f4f6' text-anchor='middle'%3ESG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #14181c; --soft: #5b636b; --rule: #e3e7ea; --mist: #f4f6f7;
+  --broke: #9a3f1b; --broke-soft: #fbeee7;
+  --show: "Spectral", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --edge: 2rem;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: #fff; font: 400 17px/1.6 var(--sans); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { max-width: 84rem; margin: 0 auto; padding: 0 var(--edge); }
+
+.top { border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1.05rem; padding-bottom: 1.05rem; }
+.top a { text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.brand { font: 300 19px/1.3 var(--show); letter-spacing: -0.01em; }
+.top nav { font-size: 15px; }
+
+.intro { padding-top: 3.4rem; padding-bottom: 3rem; }
+h1 { font: 300 clamp(32px, 4.3vw, 60px)/1.08 var(--show); letter-spacing: -0.03em; margin: 0 0 1.2rem; }
+h1 span { display: block; }
+.intro p { margin: 0; max-width: 46rem; text-wrap: pretty; }
+
+.stage { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; padding-bottom: 6rem; }
+.pick h2, .numbers h2 { font: 300 27px/1.2 var(--show); letter-spacing: -0.015em; margin: 0 0 1rem; }
+.pick-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.pick-list button { display: block; width: 100%; padding: 0.8rem 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--soft); font: 400 15px/1.45 var(--sans); text-align: left; cursor: pointer; }
+.pick-list button:hover { color: var(--ink); }
+.pick-list button span { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+.pick-list button small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
+.pick-list button[aria-current="true"] { color: var(--ink); font-weight: 600; }
+.pick-select { display: none; }
+
+.facts { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0 0 1.6rem; font-size: 15px; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.story { font: 300 27px/1.25 var(--show); letter-spacing: -0.015em; margin: 0 0 1.4rem; }
+
+.shop-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; font-size: 14px; color: var(--soft); margin: 0 0 0.6rem; }
+.shop-title input { width: 15rem; padding: 0.45rem 0.8rem; border: 1px solid #c6ccd1; border-radius: 8px; color: var(--ink); font: 400 15px/1.4 var(--sans); }
+.shop-title .how { margin-left: auto; }
+.shop { position: relative; height: 26rem; overflow: auto; border: 1px solid var(--rule); border-radius: 10px; }
+.shop table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.shop thead th { position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: 0 1px 0 var(--rule); color: var(--soft); font-size: 14px; font-weight: 400; text-align: left; padding: 0.6rem 0.8rem; }
+.shop td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #eef1f3; }
+.shop tr > :first-child { width: 2.6rem; padding-right: 0; }
+.shop tr > :nth-child(5) { text-align: right; }
+.shop tr > :last-child { width: 9.5rem; color: var(--soft); }
+.shop input { display: block; width: 1rem; height: 1rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.shop tbody tr { cursor: pointer; }
+.shop tbody tr:hover { background: var(--mist); }
+.shop tr.picked { background: #e6eaed; }
+.shop tr.stopped, .shop tr.stopped > :last-child { background: var(--broke-soft); color: var(--broke); }
+.shop tr.right, .shop tr.right:hover { background: var(--ink); color: #fff; }
+.shop tr.right > :last-child { background: none; color: #c3cad0; }
+.shop .empty { padding: 1.2rem 0.8rem; color: var(--soft); }
+
+.balance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1rem 0 0; border-bottom: 1px solid var(--rule); }
+.balance div { padding: 0.4rem 0 0.9rem; }
+.balance dt { color: var(--soft); font-size: 14px; }
+.balance dd { margin: 0; font: 300 30px/1.2 var(--show); letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums; }
+.balance .off { color: var(--broke); }
+
+.other { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.8rem; margin: 1.2rem 0 0; font-size: 15px; color: var(--soft); }
+.other button { border: 1px solid #aab2b9; border-radius: 999px; background: #fff; color: var(--ink); font: 400 15px/1 var(--sans); padding: 0.7rem 1.1rem; cursor: pointer; }
+.other button:hover { background: var(--mist); }
+.other button[aria-pressed="true"] { background: #e6eaed; border-color: var(--ink); }
+
+.ask { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem 1.4rem; margin-top: 1.4rem; }
+.ask button { border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 500 16px/1 var(--sans); padding: 0.95rem 1.6rem; cursor: pointer; }
+.ask button:hover { background: #333a41; }
+.ask p { margin: 0; font-size: 15px; color: var(--soft); }
+
+.answer { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); }
+.answer h3 { font: 300 27px/1.25 var(--show); letter-spacing: -0.015em; margin: 0 0 0.3rem; }
+.answer .verdict { margin: 0 0 1.4rem; }
+.answer dl { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.8rem 1rem; margin: 0; }
+.answer dt { color: var(--soft); font-size: 15px; padding-top: 1px; }
+.answer dd { margin: 0; overflow-wrap: anywhere; }
+.answer .saved { font-size: 14px; color: var(--soft); margin: 1.4rem 0 0; }
+
+.numbers { border-top: 1px solid var(--rule); padding: 5rem 0 6rem; }
+.numbers .wrap { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; }
+.numbers table { border-collapse: collapse; width: 100%; max-width: 40rem; }
+.numbers th, .numbers td { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--rule); text-align: left; font-weight: 400; }
+.numbers thead th { color: var(--soft); font-size: 15px; }
+.numbers tbody tr:last-child > * { font-weight: 600; }
+.numbers p { max-width: 40rem; margin: 1.6rem 0 0; }
+.numbers h3 { font: 300 23px/1.25 var(--show); letter-spacing: -0.01em; margin: 3.2rem 0 0; }
+.numbers p + table { margin-top: 1.4rem; }
+.numbers tbody th { width: 46%; }
+.numbers td { font-variant-numeric: tabular-nums; }
+
+.foot { border-top: 1px solid var(--rule); font-size: 15px; color: var(--soft); }
+.foot .wrap { padding-top: 1.6rem; padding-bottom: 2.4rem; }
+
+@media (max-width: 1000px) {
+  .stage, .numbers .wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .pick-list { display: none; }
+  .pick-select { display: block; width: 100%; padding: 0.85rem 2.4rem 0.85rem 1rem; border: 1px solid #c6ccd1; border-radius: 10px; color: var(--ink); font: 400 16px/1.4 var(--sans); appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314181c' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center; text-overflow: ellipsis; }
+}
+@media (max-width: 600px) {
+  :root { --edge: 1.25rem; }
+  body { font-size: 16px; }
+  .intro { padding-top: 2.8rem; padding-bottom: 2.4rem; }
+  .stage { padding-bottom: 3.6rem; }
+  .story, .answer h3, .pick h2, .numbers h2 { font-size: 23px; }
+  .facts, .answer dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .facts dd, .answer dd { margin-bottom: 0.8rem; }
+  .shop { height: 23rem; }
+  .shop-title input { width: 100%; font-size: 16px; }
+  .shop-title .how { margin-left: 0; }
+  .shop thead { display: none; }
+  .shop tbody tr { display: grid; grid-template-columns: 2rem 3.2rem minmax(0, 1fr) auto; padding: 0.55rem 0.8rem; border-bottom: 1px solid #eef1f3; }
+  .shop td, .shop tr > :first-child, .shop tr > :last-child { width: auto; padding: 0; border: 0; }
+  .shop td:nth-child(1) { grid-area: 1 / 1; padding-top: 0.25rem; }
+  .shop td:nth-child(2) { grid-area: 1 / 2; }
+  .shop td:nth-child(3) { grid-area: 1 / 3; }
+  .shop td:nth-child(4) { grid-area: 2 / 3; }
+  .shop td:nth-child(5) { grid-area: 1 / 4; }
+  .shop td:nth-child(6) { grid-area: 2 / 4; text-align: right; }
+  .balance dd { font-size: 23px; }
+  .other span { flex-basis: 100%; }
+  .other button { flex: 1 1 auto; }
+  .ask button { width: 100%; }
+  .numbers { padding: 3.2rem 0 3.6rem; }
+  .numbers th, .numbers td { font-size: 15px; padding-right: 0.6rem; }
+  .numbers tbody th { width: 34%; }
+  .numbers td { white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand">AI Payment Reconciler</span>
+    <nav><a href="https://github.com/stageor/ai-payment-reconciler">Code on GitHub</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap intro">
+    <h1><span>Money arrived.</span> <span>Which order does it pay?</span></h1>
+    <p>People pay with a wrong order number, a name with typing mistakes, or only the word “blanket”. Pick a payment, find its order, then see what the Reconciler decided.</p>
+  </div>
+
+  <div class="wrap stage">
+    <section class="pick" aria-labelledby="pick-title">
+      <h2 id="pick-title">Pick a payment</h2>
+      <ul class="pick-list" id="pick-list"></ul>
+      <select class="pick-select" id="pick-select" aria-labelledby="pick-title"></select>
+    </section>
+
+    <section>
+      <h2 class="story" id="story"></h2>
+      <dl class="facts" id="facts"></dl>
+      <div class="shop-title">
+        <input type="search" id="search" placeholder="Find a name or an item" aria-label="Find a name, an item or an amount in the orders">
+        <span class="how">Choose one order or more</span>
+      </div>
+      <div class="shop" id="shop" tabindex="0" role="region" aria-label="Orders of the shop">
+        <table>
+          <thead><tr><th scope="col"><span hidden>Choose</span></th><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Item</th><th scope="col">Euro</th><th scope="col">Status</th></tr></thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </div>
+      <dl class="balance">
+        <div><dt>Payment</dt><dd id="paid"></dd></div>
+        <div><dt>Chosen orders</dt><dd id="chosen"></dd></div>
+        <div><dt>Difference</dt><dd id="difference"></dd></div>
+      </dl>
+      <div class="other">
+        <span>No order fits?</span>
+        <button type="button" data-choice="no order" aria-pressed="false">Not for this shop</button>
+        <button type="button" data-choice="not sure" aria-pressed="false">Nobody can know</button>
+      </div>
+      <div class="ask">
+        <button type="button" id="ask">Ask the Reconciler</button>
+        <p id="hint"></p>
+      </div>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="numbers">
+    <div class="wrap">
+      <h2>How often is it right?</h2>
+      <div>
+        <table>
+          <thead><tr><th scope="col">47 payments, three runs</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">No answer</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Simple rules</th><td>15</td><td>0</td><td>32</td></tr>
+            <tr><th scope="row">Rules and AI, no checks</th><td>41, 42, 41</td><td>5, 4, 5</td><td>1, 1, 1</td></tr>
+            <tr><th scope="row">The Reconciler</th><td>43, 44, 43</td><td>0, 0, 0</td><td>4, 3, 4</td></tr>
+          </tbody>
+        </table>
+        <p>The payments, the customers and some kinds of problems were new for the tool, and the right answers were saved before the first run. “No answer” means that a person has to look at the payment.</p>
+        <h3>The AI suggests, a program checks</h3>
+        <p>While I was building this, the AI invented a payment of 5 euro to make the numbers fit. So the last word belongs to a small program, not to the AI. It checks every suggestion: does the order exist, is the amount right, does the name fit, was the order already paid, and does another order fit just as well? If something is wrong, the answer becomes “not sure”.</p>
+        <h3>Why it matters</h3>
+        <p>A shop sends a reminder when an order looks unpaid. With only simple rules, 27 customers who already sent money would get one. With the Reconciler it is 2 or 3, and a person sees those payments first.</p>
+        <p>All names, orders and payments are made up. Real bank data will be messier.</p>
+        <p>The model is free and runs on a laptop, so it is not online. This page shows its saved answers from the first exam run on 25 December 2026. The 12 payments here include 3 of the 4 that it could not answer in that run. <a href="https://github.com/stageor/ai-payment-reconciler">Run it yourself from GitHub.</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">Built by <a href="https://stageor.github.io/">Stanley George</a></div></footer>
+
+<script src="data.js"></script>
+<script>
+const pickList = document.getElementById("pick-list");
+const pickSelect = document.getElementById("pick-select");
+const shopBox = document.getElementById("shop");
+const orderRows = document.getElementById("orders");
+const searchBox = document.getElementById("search");
+const askButton = document.getElementById("ask");
+const hint = document.getElementById("hint");
+const answerBox = document.getElementById("answer");
+const choiceButtons = document.querySelectorAll(".other button");
+const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+let place = 0;
+let picked = [];
+let otherChoice = "";
+let answered = false;
+
+function safeText(text) {
+  return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+// money is counted in cents, so 0.1 + 0.2 is never a problem
+function toCents(amount) {
+  return Math.round(Number(amount) * 100);
+}
+
+function toEuro(cents) {
+  return (cents / 100).toFixed(2);
+}
+
+function findOrder(number) {
+  return demo.orders.find(order => order.number === number);
+}
+
+function countCents(numbers) {
+  return numbers.reduce((total, number) => total + toCents(findOrder(number).amount), 0);
+}
+
+function sameOrders(first, second) {
+  return first.length === second.length && first.every(number => second.includes(number));
+}
+
+function orderWords(numbers) {
+  if (numbers.length === 1) return "order " + numbers[0];
+  return "orders " + numbers.slice(0, -1).join(", ") + " and " + numbers[numbers.length - 1];
+}
+
+function decision(orders, problem) {
+  if (problem === "none") return "It pays " + orderWords(orders) + ".";
+  if (problem === "part payment") return "It pays a part of " + orderWords(orders) + ".";
+  if (problem === "wrong amount") return "It is for " + orderWords(orders) + ", but the amount is wrong.";
+  if (problem === "paid twice") return "It pays " + orderWords(orders) + " a second time.";
+  if (problem === "no order") return "It is not for this shop.";
+  return "Not sure. A person must look at it.";
+}
+
+function checkWords(payment) {
+  const why = payment.why_not_sure;
+  if (why === "" && payment.tool_problem === "no order") return "Passed. No unpaid order has this name and this amount.";
+  if (why === "" && payment.tool_orders.length > 1) return "Passed. The name fits, and the orders together cost exactly this amount.";
+  if (why === "" && payment.tool_problem === "none") return "Passed. The name and the money fit, and no other order fits as well.";
+  if (why === "" && payment.tool_problem === "part payment") return "Passed. The name fits, and the payment is smaller than the order.";
+  if (why === "") return "Passed. The name fits, and the money is really different.";
+  if (why === "ai is not sure") return "Nothing to check, because the AI was not sure itself.";
+  if (why === "money does not fit") {
+    const missing = countCents(payment.ai_orders) - toCents(payment.amount);
+    return "Stopped it. The order costs " + toEuro(countCents(payment.ai_orders)) + " euro, so " + toEuro(Math.abs(missing)) + " euro is " + (missing > 0 ? "missing" : "too much") + ".";
+  }
+  if (why.endsWith("fits too")) return "Stopped it. Order " + why.split(" ")[1] + " fits just as well.";
+  return "Stopped it. O" + why.slice(1) + ".";
+}
+
+function resultWords(payment) {
+  const isRight = sameOrders(payment.tool_orders, payment.right_orders) && payment.tool_problem === payment.right_problem;
+  if (isRight && payment.right_problem === "not sure") return "Yes. Nobody can know this one, so “not sure” is the right answer.";
+  if (isRight) return "Yes.";
+  return "It gave no answer, so a person has to look. The right answer: " + decision(payment.right_orders, payment.right_problem).replace(/^It/, "it");
+}
+
+function visitorWords(payment) {
+  if (!picked.length && !otherChoice) return "";
+  const rightChoice = payment.right_orders.length ? "" : payment.right_problem;
+  if (otherChoice === rightChoice && sameOrders(picked, payment.right_orders)) return "You found the right answer.";
+  if (otherChoice === "no order") return "You said that it is not for this shop.";
+  if (otherChoice === "not sure") return "You said that nobody can know.";
+  return "You chose " + orderWords(picked) + ".";
+}
+
+function paint() {
+  const payment = demo.payments[place];
+  for (const row of orderRows.querySelectorAll("tr[data-number]")) {
+    const number = Number(row.dataset.number);
+    const isPicked = picked.includes(number);
+    const isRight = answered && payment.right_orders.includes(number);
+    const isStopped = answered && !isRight && !payment.tool_orders.length && payment.ai_problem !== "not sure" && payment.ai_orders.includes(number);
+    row.classList.toggle("picked", isPicked && !isRight && !isStopped);
+    row.classList.toggle("right", isRight);
+    row.classList.toggle("stopped", isStopped);
+    row.querySelector("input").checked = isPicked;
+    row.querySelector("input").disabled = answered;
+    let words = findOrder(number).paid ? "already paid" : "";
+    if (isStopped) words = "the AI said this";
+    if (isRight) words = "right order";
+    row.lastElementChild.textContent = words;
+  }
+  for (const button of choiceButtons) {
+    button.setAttribute("aria-pressed", button.dataset.choice === otherChoice ? "true" : "false");
+    button.disabled = answered;
+  }
+
+  const paidCents = toCents(payment.amount);
+  const chosenCents = countCents(picked);
+  const differenceBox = document.getElementById("difference");
+  document.getElementById("paid").textContent = toEuro(paidCents);
+  document.getElementById("chosen").textContent = picked.length ? toEuro(chosenCents) : "0.00";
+  differenceBox.textContent = toEuro(paidCents - chosenCents).replace("-", "−");
+  differenceBox.classList.toggle("off", picked.length > 0 && paidCents !== chosenCents);
+
+  if (answered) hint.textContent = "";
+  else if (picked.length) hint.textContent = "You chose " + orderWords(picked) + ".";
+  else if (otherChoice) hint.textContent = "You chose “" + (otherChoice === "no order" ? "not for this shop" : "nobody can know") + "”.";
+  else hint.textContent = "Choose first, or go straight to the answer.";
+}
+
+function toggleOrder(number) {
+  if (answered) return;
+  otherChoice = "";
+  picked = picked.includes(number) ? picked.filter(one => one !== number) : [...picked, number].sort();
+  paint();
+}
+
+function filterOrders() {
+  const words = searchBox.value.toLowerCase().split(" ").filter(word => word);
+  let visible = 0;
+  for (const row of orderRows.querySelectorAll("tr[data-number]")) {
+    const order = findOrder(Number(row.dataset.number));
+    const text = [order.number, order.customer, order.item, order.amount].join(" ").toLowerCase();
+    row.hidden = !words.every(word => text.includes(word));
+    if (!row.hidden) visible += 1;
+  }
+  document.getElementById("empty").hidden = visible > 0;
+}
+
+function showAnswer() {
+  const payment = demo.payments[place];
+  answered = true;
+  searchBox.value = "";
+  filterOrders();
+  paint();
+  askButton.textContent = "Next payment";
+  const wanted = payment.right_orders.length ? payment.right_orders : payment.ai_orders;
+  if (wanted.length) {
+    const row = orderRows.querySelector('[data-number="' + wanted[0] + '"]');
+    shopBox.scrollTo({ top: row.offsetTop - shopBox.clientHeight / 2, behavior: calmMotion ? "auto" : "smooth" });
+  }
+  answerBox.innerHTML =
+    '<div class="answer"><h3>' + decision(payment.tool_orders, payment.tool_problem) + "</h3>" +
+    '<p class="verdict">' + visitorWords(payment) + "</p>" +
+    "<dl><dt>The AI suggested</dt><dd>" + decision(payment.ai_orders, payment.ai_problem) + "</dd>" +
+    "<dt>Its reason</dt><dd>" + safeText(payment.ai_reason) + "</dd>" +
+    "<dt>The checks</dt><dd>" + checkWords(payment) + "</dd>" +
+    "<dt>Is this right?</dt><dd>" + resultWords(payment) + "</dd></dl>" +
+    '<p class="saved">Saved answer from a real run. It took ' + payment.seconds + " seconds on a MacBook Air.</p></div>";
+}
+
+function openPayment(number) {
+  place = number;
+  picked = [];
+  otherChoice = "";
+  answered = false;
+  const payment = demo.payments[number];
+  const day = payment.date.split("-");
+  document.getElementById("story").textContent = payment.payer + " paid " + payment.amount + " euro.";
+  document.getElementById("facts").innerHTML =
+    "<dt>Note</dt><dd>" + safeText(payment.note) + "</dd><dt>Date</dt><dd>" + Number(day[2]) + " " + months[Number(day[1]) - 1] + " " + day[0] + "</dd>";
+  for (const button of pickList.querySelectorAll("button")) {
+    button.setAttribute("aria-current", Number(button.dataset.number) === number ? "true" : "false");
+  }
+  pickSelect.value = String(number);
+  askButton.textContent = "Ask the Reconciler";
+  answerBox.innerHTML = "";
+  searchBox.value = "";
+  filterOrders();
+  paint();
+  shopBox.scrollTo({ top: 0 });
+}
+
+orderRows.innerHTML = demo.orders.map(order =>
+  '<tr data-number="' + order.number + '"><td><input type="checkbox" aria-label="Order ' + order.number + ", " + safeText(order.customer) + '"></td><td>' + order.number + "</td><td>" + safeText(order.customer) + "</td><td>" + safeText(order.item) + "</td><td>" + order.amount + "</td><td></td></tr>"
+).join("") + '<tr id="empty" hidden><td class="empty" colspan="6">No order has these words.</td></tr>';
+
+demo.payments.forEach((payment, number) => {
+  const item = document.createElement("li");
+  item.innerHTML = '<button type="button" data-number="' + number + '"><span>' + safeText(payment.payer) + "<span>" + payment.amount + "</span></span><small>" + safeText(payment.note) + "</small></button>";
+  pickList.append(item);
+  pickSelect.append(new Option(payment.payer + ", " + payment.amount + ", " + payment.note, String(number)));
+});
+
+pickList.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) openPayment(Number(button.dataset.number));
+});
+pickSelect.addEventListener("change", () => openPayment(Number(pickSelect.value)));
+searchBox.addEventListener("input", filterOrders);
+orderRows.addEventListener("click", event => {
+  const row = event.target.closest("tr[data-number]");
+  if (row) toggleOrder(Number(row.dataset.number));
+});
+for (const button of choiceButtons) {
+  button.addEventListener("click", () => {
+    otherChoice = otherChoice === button.dataset.choice ? "" : button.dataset.choice;
+    picked = [];
+    paint();
+  });
+}
+askButton.addEventListener("click", () => {
+  if (!answered) {
+    showAnswer();
+    return;
+  }
+  openPayment((place + 1) % demo.payments.length);
+  document.querySelector(".pick").scrollIntoView({ behavior: calmMotion ? "auto" : "smooth" });
+});
+
+openPayment(0);
+</script>
+</body>
+</html>

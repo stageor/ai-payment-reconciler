@@ -13,8 +13,11 @@ model_name = "gemma4:12b"
 # questions are saved in questions folder
 best_question = "4_not_sure"
 
+# inside docker compose.yaml gives other address of same ai
+ai_address = os.environ.get("AI_ADDRESS", "http://localhost:11434/v1")
+
 # ai runs on this laptop, so no real key is needed
-local_ai = OpenAI(base_url="http://localhost:11434/v1", api_key="not-needed")
+local_ai = OpenAI(base_url=ai_address, api_key="not-needed")
 
 
 def write_order_list(database):

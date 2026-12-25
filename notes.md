@@ -40,3 +40,18 @@
 - how i fixed it: checks.py checks each answer. order must exist, amount must fit, name must fit, order must not be paid already, and no other order can fit just as good
 - result: out of 46 payments 45 are right, 0 wrong, 1 waits for person
 - be careful: i wrote checks after i saw these mistakes, so this number is too nice. real proof is exam with new payments
+
+## 7. final exam
+
+- exam has new customers, new items and new kinds of mess. i saved it on github before first run, and i did not change question or checks after it
+- result of three runs: 43, 44 and 43 right out of 47. wrong: 0, 0 and 0. rest waits for person
+- simple rules alone: 15 right
+- same ai answers without checks: 41, 42 and 41 right, but 5, 4 and 5 wrong
+- lesson: checks did not make ai smarter, they stopped it from doing damage
+
+## 8. what tool still can not do
+
+- 1.50 euro was missing, and ai said amount is exact. it happened in all three runs. money check stopped it
+- customer paid same order again and wrote only "for the jacket". ai did not see that order is already paid
+- customer wrote order number of other customer. ai stopped at this number, two times out of three for one payment and always for other one
+- i do not fix these now, because then exam would not be honest any more

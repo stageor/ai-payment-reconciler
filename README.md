@@ -6,21 +6,23 @@ Simple rules in SQL match the easy payments. A free AI model on the laptop reads
 
 All names, orders and payments are made up.
 
-**This project is still being built.**
+**Try it: [stageor.github.io/ai-payment-reconciler](https://stageor.github.io/ai-payment-reconciler/)**. Pick a payment, find its order yourself, and compare your answer with the tool.
 
-## Where it is now
+## Result
 
-Practice data with 46 payments:
+The final exam has 47 new payments with new customers, new items and new kinds of problems. It was saved on GitHub before the first run, and the question and the checks were not changed after it. I ran it three times, because the AI does not always give the same answer.
 
-| | Right | Wrong | No answer |
+| Final exam, 47 payments | Right | Wrong | No answer |
 |---|---|---|---|
-| Simple rules, no AI | 20 | 0 | 26 |
-| Rules and AI, no checks | 42 | 4 | 0 |
-| Rules, AI and checks | 45 | 0 | 1 |
+| Simple rules, no AI | 15 | 0 | 32 |
+| Rules and AI, no checks | 41, 42, 41 | 5, 4, 5 | 1, 1, 1 |
+| **Rules, AI and checks** | **43, 44, 43** | **0, 0, 0** | 4, 3, 4 |
 
-Nobody can match 4 of these payments for sure. For example, "Tom" pays for a chess set, and two customers called Tom ordered one. The only right answer there is "not sure". So a person has to look at 5 of the 46 payments: these 4 and one more.
+"No answer" means that a person has to look at the payment. Nobody can match 4 of the payments for sure. For example, "Peter" pays for a cap, and two customers called Peter ordered one. There, "not sure" counts as the right answer.
 
-The checks were written after seeing the mistakes in this practice data, so these numbers look better than they should. A final exam with new payments comes next.
+If the shop used only the simple rules, 27 customers who already sent money would get a reminder. With this tool it is 2 or 3, and a person sees these payments first.
+
+On the practice data the tool gets 45 of 46, but I wrote the checks after seeing those mistakes. The exam is the honest number.
 
 ## How it works
 
@@ -30,44 +32,55 @@ The checks were written after seeing the mistakes in this practice data, so thes
 
 The program always counts the money again, because the AI once invented a payment of 5 euro to make the numbers fit.
 
+## What it can not do
+
+- All data is made up, by the same person who built the tool. Real bank data will be messier.
+- All orders must fit into one question for the AI. About 50 orders are fine, but a bigger shop needs a step that picks the possible orders first.
+- It needs about 6 seconds for each payment that the rules can not match.
+- It does not see that an order was paid twice if the second payment has no order number. It says "not sure" there.
+
+What broke while I was building it, and how I fixed it, is in [notes.md](notes.md).
+
 ## Run it
 
-1. Install [Docker](https://www.docker.com/products/docker-desktop/) and open it.
-2. Start the database:
-
-```
-docker compose up -d --wait
-```
-
-3. Install the libraries:
-
-```
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-4. Make the data, load it and match the payments:
-
-```
-.venv/bin/python make_data.py
-.venv/bin/python load_data.py
-.venv/bin/python match_payments.py
-```
-
-5. Install [Ollama](https://ollama.com/download), open it and get the free model:
+1. Install [Docker](https://www.docker.com/products/docker-desktop/) and [Ollama](https://ollama.com/download), and open both.
+2. Get the free AI model, about 8 GB:
 
 ```
 ollama pull gemma4:12b
 ```
 
-6. Let the AI read the other payments, then see the marks:
+3. Start everything with one command. It starts the database, makes the practice data, matches the payments and shows the marks:
 
 ```
+docker compose run --rm --build tool
+```
+
+## Work on the code
+
+Only the database runs in Docker here:
+
+```
+docker compose up -d --wait database
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python make_data.py
+.venv/bin/python load_data.py
+.venv/bin/python match_payments.py
 .venv/bin/python ask_ai.py
 .venv/bin/python score.py
 ```
 
-7. Run the tests. They need no AI and no database:
+Run the exam:
+
+```
+.venv/bin/python load_data.py exam
+.venv/bin/python match_payments.py
+.venv/bin/python ask_ai.py 4_not_sure exam_1
+.venv/bin/python score.py exam
+```
+
+Run the tests. They need no AI and no database:
 
 ```
 .venv/bin/python -m pytest
