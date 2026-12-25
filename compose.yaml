@@ -1,0 +1,15 @@
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_DB: shop
+      # no password, because all data is made up and only this laptop can open it
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      # first number is door on laptop. 5432 can be busy, so i use 5433
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "shop", "-d", "shop"]
+      interval: 2s
+      retries: 30

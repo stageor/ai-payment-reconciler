@@ -1,0 +1,41 @@
+order_number,customer,item,quantity,amount,order_date
+1001,Raj Mehta,hoodie,1,35.00,2026-12-12
+1002,Diego Lopez,hoodie,3,105.00,2026-12-02
+1003,Tom Brennan,calculator,2,37.98,2026-12-02
+1004,Tom Brennan,mug,1,8.90,2026-12-03
+1005,Asha Kapoor,water bottle,2,29.00,2026-12-09
+1006,Nora Walsh,headphones,1,59.00,2026-12-18
+1007,Lena Fischer,desk lamp,1,29.99,2026-12-10
+1008,Maria Silva,backpack,1,45.00,2026-12-17
+1009,Liam Byrne,notebook,2,13.00,2026-12-03
+1010,Diego Lopez,water bottle,1,14.50,2026-12-05
+1011,Tom Keane,calculator,2,37.98,2026-12-14
+1012,Asha Kapoor,umbrella,2,25.50,2026-12-13
+1013,Tom Brennan,water bottle,1,14.50,2026-12-12
+1014,Grace Murphy,headphones,2,118.00,2026-12-02
+1015,Emma Doyle,umbrella,1,12.75,2026-12-07
+1016,Noor Haddad,headphones,2,118.00,2026-12-15
+1017,Wei Chen,backpack,1,45.00,2026-12-12
+1018,Grace Murphy,mug,1,8.90,2026-12-17
+1019,Arun Nair,calculator,3,56.97,2026-12-13
+1020,Kate Quinn,hoodie,1,35.00,2026-12-12
+1021,Nora Walsh,notebook,1,6.50,2026-12-02
+1022,Ivan Petrov,backpack,2,90.00,2026-12-08
+1023,Aoife Ryan,notebook,1,6.50,2026-12-14
+1024,Omar Farouk,hoodie,1,35.00,2026-12-03
+1025,Grace Murphy,notebook,1,6.50,2026-12-16
+1026,Raj Mehta,backpack,1,45.00,2026-12-17
+1027,Tom Brennan,umbrella,1,12.75,2026-12-17
+1028,Maria Silva,notebook,2,13.00,2026-12-19
+1029,Sofia Rossi,umbrella,3,38.25,2026-12-19
+1030,Sofia Rossi,desk lamp,1,29.99,2026-12-17
+1031,Kofi Mensah,headphones,2,118.00,2026-12-14
+1032,Kofi Mensah,notebook,1,6.50,2026-12-17
+1033,Ivan Petrov,headphones,1,59.00,2026-12-04
+1034,Noor Haddad,hoodie,1,35.00,2026-12-01
+1035,Tom Brennan,desk lamp,3,89.97,2026-12-18
+1036,Arun Nair,water bottle,3,43.50,2026-12-09
+1037,Noor Haddad,calculator,2,37.98,2026-12-19
+1038,Grace Murphy,chess set,1,22.50,2026-12-17
+1039,Diego Lopez,backpack,3,135.00,2026-12-04
+1040,Emma Doyle,hoodie,1,35.00,2026-12-08
