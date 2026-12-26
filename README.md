@@ -26,6 +26,23 @@ If the shop used only the simple rules, 27 customers who already sent money woul
 
 On the practice data the tool gets 45 of 46, but I wrote the checks after seeing those mistakes. The exam is the honest number.
 
+## Online model
+
+The gemma model runs on my laptop, so the online app needs another one. I tried two models on Microsoft Azure with the practice payments, chose one, saved the choice on GitHub, and only then ran the final exam three times. The question and the checks stayed the same.
+
+| Practice, 46 payments | Right | Wrong | No answer |
+|---|---|---|---|
+| gemma4:12b on my laptop | 45 | 0 | 1 |
+| Llama-3.3-70B online | 40 | 0 | 6 |
+| gpt-oss-120b online | 44 | 1 | 1 |
+
+| Final exam, 47 payments | Right | Wrong | No answer |
+|---|---|---|---|
+| gemma4:12b on my laptop | 43, 44, 43 | 0, 0, 0 | 4, 3, 4 |
+| **gpt-oss-120b online** | **44, 44, 44** | **2, 2, 1** | 1, 1, 2 |
+
+All wrong answers of the online model are the same mistake: it finds the right order, but says "part payment" when the customer sent the wrong amount. So no money went to a wrong order. On the same two payments the model on my laptop got one right, and the checks stopped its other answer.
+
 ## Does search help?
 
 A big shop has too many orders for one question. So I added a search that picks up to 20 possible orders for each payment, and the AI reads only those (this is called retrieval, or RAG). Then I ran the same final exam again, three times. The code was saved on GitHub before the first run.

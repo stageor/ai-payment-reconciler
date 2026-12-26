@@ -114,3 +114,13 @@
 - online ai costs money for each question, so there is limit for one visitor and for whole day
 - first idea was to count after answer. but then many people could ask at same moment and pass limit. now question is counted before ai gets it
 - when limit is reached, person can still choose orders. app does not stop working
+
+## 17. bigger model was not better
+
+- online app needs model from cloud, because my laptop is not always on
+- llama is much bigger than model on my laptop, but got only 40 on practice. it found right order, then wrote wrong word for problem
+- my question was written for small model. other model reads same question in other way
+- gpt-oss thinks before it answers. it got 44 on practice, so i chose it
+- two other models could not be used, because their end date was already over or only three weeks away. check end date first
+- i saved my choice on github before exam. exam: 44, 44, 44 right and 2, 2, 1 wrong
+- wrong ones have right order, only word is wrong. i did not fix it after exam, because then exam is not honest anymore
