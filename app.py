@@ -4,11 +4,11 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
-from openai import APIConnectionError, NotFoundError
+from openai import APIConnectionError, APIStatusError, NotFoundError
 from psycopg import OperationalError
 from pydantic import BaseModel
 
-from ask_ai import answer_payment, model_name, prepare_shop, read_orders
+from ask_ai import ai_is_online, answer_payment, model_name, prepare_shop, read_orders
 from checks import name_problem
 from find_orders import find_orders, make_word_list
 from load_data import fill_shop
@@ -151,10 +151,14 @@ def ask_about_payment(payment_number: str, visitor: Visitor):
                     raise HTTPException(429, "The AI has answered enough questions for today. You can still choose the orders yourself.")
                 try:
                     answer_payment(database, shop, payment)
-                except APIConnectionError:
+                except (APIConnectionError, APIStatusError) as error:
+                    if ai_is_online:
+                        # visitor can not fix it, so real reason goes only to log
+                        print("ai error:", error)
+                        raise HTTPException(503, "The AI is busy. Wait a minute and try again, or choose the orders yourself.")
+                    if isinstance(error, NotFoundError):
+                        raise HTTPException(503, "The AI model is missing. Run this in Terminal: ollama pull " + model_name)
                     raise HTTPException(503, "The AI is not running. Open the Ollama app and try again.")
-                except NotFoundError:
-                    raise HTTPException(503, "The AI model is missing. Run this in Terminal: ollama pull " + model_name)
                 return read_shop(database)
     raise HTTPException(404, "This payment does not wait for the AI.")
 

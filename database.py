@@ -8,4 +8,8 @@ import psycopg
 def open_database():
     host = os.environ.get("DATABASE_HOST", "127.0.0.1")
     port = os.environ.get("DATABASE_PORT", "5433")
-    return psycopg.connect("host=" + host + " port=" + port + " user=shop dbname=shop")
+    # online database needs password, and nobody on the way can read what we send
+    password = os.environ.get("DATABASE_PASSWORD")
+    if password:
+        return psycopg.connect(host=host, port=port, user="shop", dbname="shop", password=password, sslmode="require")
+    return psycopg.connect(host=host, port=port, user="shop", dbname="shop")

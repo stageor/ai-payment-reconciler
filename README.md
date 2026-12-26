@@ -124,6 +124,9 @@ These settings are for running it online. Without them the app uses the AI on yo
 | `AI_ADDRESS` | Address of the AI |
 | `AI_MODEL` | Name of the model |
 | `AI_KEY` | Key for the AI |
+| `DATABASE_HOST` | Address of the database |
+| `DATABASE_PORT` | Port of the database |
+| `DATABASE_PASSWORD` | Password of the database, turns on encryption too |
 | `AI_VISITOR_LIMIT` | Most questions for one visitor in a day |
 | `AI_DAILY_LIMIT` | Most questions for all visitors in a day |
 

@@ -1,7 +1,9 @@
 import os
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
+from openai import RateLimitError
 from psycopg import OperationalError
 
 from database import open_database
@@ -215,3 +217,18 @@ def test_daily_limit_counts_all_visitors(monkeypatch):
     monkeypatch.setattr(app_file, "daily_limit", asked + 1)
     assert TestClient(app).post("/ask-ai/P03").status_code == 200
     assert TestClient(app).post("/ask-ai/P03").status_code == 429
+
+
+# visitor of online app can not open ollama, so message must be different
+def test_online_ai_is_busy(monkeypatch):
+    def broken_ai(question):
+        request = httpx.Request("POST", "http://ai")
+        raise RateLimitError("too many words", response=httpx.Response(429, request=request), body=None)
+
+    monkeypatch.setattr(ask_ai, "ask_ai", broken_ai)
+    monkeypatch.setattr(app_file, "ai_is_online", True)
+    visitor = TestClient(app)
+    visitor.post("/match")
+    answer = visitor.post("/ask-ai/P01")
+    assert answer.status_code == 503
+    assert "busy" in answer.json()["detail"]
