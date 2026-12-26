@@ -35,3 +35,19 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: pytest -v
+
+  # packs app into image, but only when all tests pass
+  image:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/stageor/ai-payment-reconciler
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker build --label org.opencontainers.image.source=https://github.com/stageor/ai-payment-reconciler -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+      - run: docker push --all-tags $IMAGE
