@@ -2,13 +2,15 @@
 
 A shop has a list of orders and a list of payments, and the two lists often do not match. Somebody paid twice, paid the wrong amount, or wrote only "hoodie dec" in the payment note. This project finds which payment belongs to which order, and which orders have a problem.
 
-Simple rules in SQL match the easy payments. A free AI model on the laptop reads the messy ones.
+Simple rules in SQL match the easy payments. An AI model reads the messy ones.
 
 All names, orders and payments are made up.
 
-**Try it: [stageor.github.io/ai-payment-reconciler](https://stageor.github.io/ai-payment-reconciler/)**. Pick a payment, find its order yourself, and compare your answer with the tool.
+**Open the app: [payment-reconciler on Azure](https://payment-reconciler.nicerock-7ddcf843.canadacentral.azurecontainerapps.io)**. It asks the AI live, and you decide about the payments that are left. The app sleeps when nobody uses it, so the first visit can take up to a minute.
 
-That page shows saved answers. The real app runs on your own computer: it asks the AI live, and a person decides about the payments that are left. See [Start the app](#start-the-app).
+**Play against it: [stageor.github.io/ai-payment-reconciler](https://stageor.github.io/ai-payment-reconciler/)**. Pick a payment, find its order yourself, and compare your answer with the tool. This page shows saved answers.
+
+You can also run everything on your own computer, with no online AI. See [Start the app](#start-the-app).
 
 ## Result
 
@@ -129,6 +131,17 @@ These settings are for running it online. Without them the app uses the AI on yo
 | `DATABASE_PASSWORD` | Password of the database, turns on encryption too |
 | `AI_VISITOR_LIMIT` | Most questions for one visitor in a day |
 | `AI_DAILY_LIMIT` | Most questions for all visitors in a day |
+
+## How it runs online
+
+| Part | Where |
+|---|---|
+| App | Azure Container Apps |
+| Database | Azure Database for PostgreSQL |
+| AI | gpt-oss-120b in Microsoft Foundry |
+| Image of the app | GitHub Container Registry |
+
+After every push GitHub runs all tests. Only if they pass, it packs the app into a new image. Key and password are not in the image, Azure gives them to the app as secrets. Each visitor can ask the AI 60 questions in a day, and all visitors together 500.
 
 ## Work on the code
 

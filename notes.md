@@ -124,3 +124,12 @@
 - two other models could not be used, because their end date was already over or only three weeks away. check end date first
 - i saved my choice on github before exam. exam: 44, 44, 44 right and 2, 2, 1 wrong
 - wrong ones have right order, only word is wrong. i did not fix it after exam, because then exam is not honest anymore
+
+## 18. app goes online
+
+- parts: app and database are in canada, ai is in germany, image is on github
+- i wanted database in spain, then belgium. both were full, so it is in canada. region must have free space and must allow student account
+- what broke: github could not save image first time, it said denied. place for image was made only during that run. second run was fine
+- what broke: app did not start. image has own start line "sh start.sh", and azure put it after my command. i gave program and its words separately, then it worked
+- i found it in log of app. page said only "replicas are not ready", and that does not help
+- first run online: all 46 practice payments were right. it is one run on practice data, so exam numbers stay the honest ones
