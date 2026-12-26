@@ -32,8 +32,14 @@ ai = OpenAI(base_url=ai_address, api_key=ai_key)
 
 # only model on this laptop knows this setting. it turns off long thinking
 extra_settings = {"reasoning_effort": "none"}
+
+# stops answer that never ends, normal answer is much shorter
+longest_answer = 400
+
 if ai_is_online:
     extra_settings = {}
+    # some online models think before they answer, and thinking counts too
+    longest_answer = 4000
 
 
 # gives one line of text for each order
@@ -79,8 +85,7 @@ def ask_ai(question):
         model=model_name,
         # zero means same question should get same answer each time
         temperature=0,
-        # stops answer that never ends, normal answer is much shorter
-        max_tokens=400,
+        max_tokens=longest_answer,
         messages=[{"role": "user", "content": question}],
         **extra_settings,
     )
