@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Payment Reconciler</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d0f'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23f3f4f6' text-anchor='middle'%3ESG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@300&display=swap">
+<style>
+:root {
+  --ink: #14181c; --soft: #5b636b; --rule: #e3e7ea; --mist: #f4f6f7; --broke: #9a3f1b;
+  --show: "Spectral", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --edge: 2rem;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: #fff; font: 400 16px/1.55 var(--sans); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { max-width: 72rem; margin: 0 auto; padding: 0 var(--edge); }
+
+.top { border-bottom: 1px solid var(--rule); }
+.top .wrap { padding-top: 1.05rem; padding-bottom: 1.05rem; font: 300 19px/1.3 var(--show); }
+
+.work { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.6rem 3rem; padding-top: 2.6rem; padding-bottom: 2rem; }
+h1 { font: 300 clamp(30px, 3.6vw, 44px)/1.12 var(--show); letter-spacing: -0.025em; margin: 0 0 0.5rem; }
+.work p { margin: 0; color: var(--soft); min-height: 1.55em; }
+.work .failed { color: var(--broke); }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+button { border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 500 15px/1 var(--sans); padding: 0.9rem 1.4rem; cursor: pointer; }
+button:hover { background: var(--mist); }
+button.main { background: var(--ink); color: #fff; }
+button.main:hover { background: #333a41; }
+button:disabled { opacity: 0.45; cursor: default; }
+
+section { padding-bottom: 3rem; }
+h2 { font: 300 27px/1.2 var(--show); letter-spacing: -0.015em; margin: 0 0 0.8rem; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th { color: var(--soft); font-size: 14px; font-weight: 400; text-align: left; padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--rule); }
+td { padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid #eef1f3; overflow-wrap: anywhere; }
+.date { width: 6.5rem; color: var(--soft); }
+.payer { width: 12rem; }
+.money { width: 7rem; text-align: right; padding-right: 2.5rem; }
+.result { width: 16rem; }
+.problem { color: var(--broke); }
+tr.asked { background: var(--mist); }
+.by-you { color: var(--soft); }
+.small { white-space: nowrap; border: 0; border-radius: 0; background: none; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.small:hover { background: none; color: var(--soft); }
+.why { display: flex; justify-content: space-between; gap: 1rem; }
+.panel td { padding: 1.2rem 1.4rem 1.4rem; background: var(--mist); }
+.panel p { margin: 0 0 0.9rem; }
+.choice { display: grid; grid-template-columns: 1.6rem 4rem minmax(0, 12rem) minmax(0, 1fr) 5rem 6.5rem; padding: 0.45rem 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.choice input, .money-left input { width: 1rem; height: 1rem; margin: 0.25rem 0 0; accent-color: var(--ink); }
+.choice .price { text-align: right; }
+.choice .state { text-align: right; color: var(--soft); }
+.panel .more { margin: 0.8rem 0 0; }
+.money-left { margin: 1.1rem 0; min-height: 1.55em; }
+.money-left label { display: flex; gap: 0.6rem; margin-top: 0.35rem; cursor: pointer; }
+.panel .buttons { justify-content: flex-start; flex-direction: row; }
+.panel button:not(.small):not(.main) { background: #fff; }
+.empty { color: var(--soft); margin: 0; }
+
+@media (max-width: 700px) {
+  :root { --edge: 1.25rem; }
+  .work { padding-top: 2rem; }
+  .buttons { flex-direction: column-reverse; }
+  .buttons, .buttons button { width: 100%; }
+  thead { display: none; }
+  tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 0.6rem 0; border-bottom: 1px solid #eef1f3; }
+  td { width: auto !important; padding: 0; border: 0; }
+  .payer { grid-area: 1 / 1; font-weight: 500; }
+  .money { grid-area: 1 / 2; padding-right: 0; }
+  .note { grid-area: 2 / 1; color: var(--soft); }
+  .date { grid-area: 2 / 2; text-align: right; }
+  .result { grid-area: 3 / 1 / 4 / 3; }
+  .panel { display: block; padding: 0; }
+  .panel td { display: block; padding: 1rem; }
+  .choice { grid-template-columns: 1.6rem 3.2rem minmax(0, 1fr) auto; }
+  .choice .item { grid-area: 2 / 3; color: var(--soft); }
+  .choice .price { grid-area: 1 / 4; }
+  .choice .state { grid-area: 2 / 4; }
+  .panel .buttons { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">AI Payment Reconciler</div></header>
+
+<main class="wrap">
+  <div class="work">
+    <div>
+      <h1 id="headline">Opening the shop</h1>
+      <p id="message" aria-live="polite"></p>
+    </div>
+    <div class="buttons">
+      <button type="button" id="again">Start again</button>
+      <button type="button" class="main" id="next">Match easy payments</button>
+    </div>
+  </div>
+
+  <section id="person-part" hidden>
+    <h2>A person must look</h2>
+    <div id="person"></div>
+  </section>
+  <section id="waiting-part">
+    <h2>Waiting</h2>
+    <div id="waiting"></div>
+  </section>
+  <section>
+    <h2>Matched</h2>
+    <div id="matched"></div>
+  </section>
+</main>
+
+<script>
+const headline = document.getElementById("headline");
+const message = document.getElementById("message");
+const nextButton = document.getElementById("next");
+const againButton = document.getElementById("again");
+
+let shop = null;
+let aiWorks = false;
+let stopWanted = false;
+// payment that person decides about now
+let openPayment = null;
+
+// checks.py gives short reasons, these are same reasons for person who reads page
+const reasons = {
+  "ai is not sure": "The AI is not sure",
+  "answer is not complete": "The AI gave no clear answer",
+  "name does not fit": "The name does not fit",
+  "money does not fit": "The amount does not fit"
+};
+
+function makeCell(className, text) {
+  const cell = document.createElement("td");
+  cell.className = className;
+  // textContent shows customer text as text, it can never become code
+  cell.textContent = text;
+  return cell;
+}
+
+function showDate(date) {
+  return new Date(date + "T12:00:00").toLocaleDateString("en-IE", { day: "numeric", month: "short" });
+}
+
+function makeResult(payment) {
+  if (payment.problem === "not sure") {
+    const reason = reasons[payment.why] || payment.why.charAt(0).toUpperCase() + payment.why.slice(1);
+    const cell = makeCell("result", "");
+    const line = document.createElement("div");
+    line.className = "why";
+    line.append(reason, makeChooseButton(payment, "Choose"));
+    cell.append(line);
+    return cell;
+  }
+  const noOrder = payment.problem === "no order";
+  const cell = makeCell("result", noOrder ? "Not for this shop" : (payment.orders.length > 1 ? "Orders " : "Order ") + payment.orders.join(" and "));
+  if (payment.problem !== "none" && !noOrder) {
+    const problem = document.createElement("span");
+    problem.className = "problem";
+    problem.textContent = ", " + payment.problem;
+    cell.append(problem);
+  }
+  if (payment.found_by === "person") {
+    const line = document.createElement("div");
+    line.className = "why by-you";
+    line.append("Chosen by you", makeChooseButton(payment, "Change"));
+    cell.append(line);
+  }
+  return cell;
+}
+
+function makeButton(text, className, whenPressed) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", whenPressed);
+  return button;
+}
+
+function makeChooseButton(payment, text) {
+  const isOpen = openPayment === payment.payment_number;
+  const button = makeButton(isOpen ? "Close" : text, "small", () => {
+    if (isOpen) {
+      openPayment = null;
+      showShop();
+    } else openPanel(payment);
+  });
+  button.setAttribute("aria-label", (isOpen ? "Close" : text) + ", payment from " + payment.payer);
+  button.disabled = aiWorks;
+  return button;
+}
+
+// money is counted in cents, because 0.1 + 0.2 is not exact in javascript
+function toCents(amount) {
+  return Math.round(Number(amount) * 100);
+}
+
+async function openPanel(payment) {
+  let orders;
+  try {
+    const answer = await fetch("/possible-orders/" + encodeURIComponent(payment.payment_number));
+    if (!answer.ok) throw new Error();
+    orders = await answer.json();
+  } catch {
+    say("The orders could not be opened. Load this page again.", true);
+    return;
+  }
+  openPayment = payment.payment_number;
+  showShop();
+
+  const chosen = new Set(payment.orders);
+  const cell = document.createElement("td");
+  cell.colSpan = 5;
+  const title = document.createElement("p");
+  title.textContent = "Which order does " + payment.payer + " pay? You can choose more than one.";
+  const list = document.createElement("div");
+  const money = document.createElement("div");
+  money.className = "money-left";
+  const buttons = document.createElement("div");
+  buttons.className = "buttons";
+  const saveButton = makeButton("Save", "main", () => {
+    const more = money.querySelector("input:checked");
+    save([...chosen], more !== null && more.value === "yes");
+  });
+  buttons.append(saveButton, makeButton("Not for this shop", "", () => save([], false)));
+
+  async function save(orderNumbers, moreWillCome) {
+    const allWell = await ask("/choose/" + encodeURIComponent(payment.payment_number), "POST", { orders: orderNumbers, more_will_come: moreWillCome });
+    if (!allWell) return;
+    openPayment = null;
+    say("Saved your choice for " + payment.payer + ".");
+    showShop();
+  }
+
+  function showMoney() {
+    let total = 0;
+    for (const order of orders) if (chosen.has(order.order_number)) total += toCents(order.amount);
+    const difference = toCents(payment.amount) - total;
+    const euro = (Math.abs(difference) / 100).toFixed(2) + " euro";
+    saveButton.disabled = chosen.size === 0;
+    money.replaceChildren();
+    if (chosen.size === 0) money.textContent = "The payment is " + payment.amount + " euro.";
+    else if (difference === 0) money.textContent = "The amount fits exactly.";
+    else if (difference > 0) money.textContent = "The customer paid " + euro + " too much. It will be saved as wrong amount.";
+    else {
+      money.textContent = euro + " is missing. Why?";
+      for (const [value, text] of [["yes", "Part payment, the rest comes later or came before"], ["no", "Wrong amount"]]) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "more";
+        input.value = value;
+        input.checked = value === "no";
+        label.append(input, text);
+        money.append(label);
+      }
+    }
+  }
+
+  function showOrders(howMany) {
+    list.replaceChildren();
+    for (const order of orders.slice(0, howMany)) {
+      const label = document.createElement("label");
+      label.className = "choice";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = chosen.has(order.order_number);
+      input.addEventListener("change", () => {
+        if (input.checked) chosen.add(order.order_number);
+        else chosen.delete(order.order_number);
+        showMoney();
+      });
+      label.append(input);
+      for (const [className, text] of [["", order.order_number], ["", order.customer], ["item", order.item], ["price", order.amount], ["state", order.paid ? "already paid" : "not paid"]]) {
+        const part = document.createElement("span");
+        part.className = className;
+        part.textContent = text;
+        label.append(part);
+      }
+      list.append(label);
+    }
+    if (howMany < orders.length) {
+      const more = document.createElement("p");
+      more.className = "more";
+      more.append(makeButton("Show all " + orders.length + " orders", "small", () => showOrders(orders.length)));
+      list.append(more);
+    }
+  }
+
+  showOrders(6);
+  showMoney();
+  cell.append(title, list, money, buttons);
+  const row = document.createElement("tr");
+  row.className = "panel";
+  row.append(cell);
+  document.getElementById(payment.payment_number).after(row);
+  list.querySelector("input").focus();
+}
+
+function makeTable(payments, emptyText, lastColumn) {
+  if (payments.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = emptyText;
+    return empty;
+  }
+  const table = document.createElement("table");
+  table.innerHTML = '<thead><tr><th class="date">Date</th><th class="payer">Payer</th><th class="money">Euro</th><th>Note</th>' + (lastColumn ? '<th class="result">' + lastColumn + "</th>" : "") + "</tr></thead><tbody></tbody>";
+  for (const payment of payments) {
+    const row = document.createElement("tr");
+    row.id = payment.payment_number;
+    row.append(
+      makeCell("date", showDate(payment.paid_date)),
+      makeCell("payer", payment.payer),
+      makeCell("money", payment.amount),
+      makeCell("note", payment.note)
+    );
+    if (lastColumn) row.append(makeResult(payment));
+    table.tBodies[0].append(row);
+  }
+  return table;
+}
+
+function countWords(count, one, many) {
+  return count + " " + (count === 1 ? one : many);
+}
+
+function showShop() {
+  const waiting = shop.payments.filter(payment => payment.problem === null);
+  const forPerson = shop.payments.filter(payment => payment.problem === "not sure");
+  const matched = shop.payments.filter(payment => payment.problem !== null && payment.problem !== "not sure");
+
+  if (waiting.length > 0) headline.textContent = countWords(waiting.length, "payment waits", "payments wait") + " for an order";
+  else if (forPerson.length > 0) headline.textContent = countWords(forPerson.length, "payment needs", "payments need") + " a person";
+  else headline.textContent = "All payments are done";
+
+  document.getElementById("person-part").hidden = forPerson.length === 0;
+  document.getElementById("person").replaceChildren(makeTable(forPerson, "", "Why"));
+  document.getElementById("waiting-part").hidden = waiting.length === 0;
+  document.getElementById("waiting").replaceChildren(makeTable(waiting, "", ""));
+  document.getElementById("matched").replaceChildren(makeTable(matched, "Nothing is matched yet.", "Result"));
+
+  // one main button, it always shows next thing to do
+  againButton.disabled = aiWorks;
+  nextButton.disabled = stopWanted;
+  nextButton.hidden = waiting.length === 0;
+  if (aiWorks) nextButton.textContent = stopWanted ? "Stopping" : "Stop";
+  else if (matched.length === 0 && forPerson.length === 0) nextButton.textContent = "Match easy payments";
+  else nextButton.textContent = "Ask the AI";
+}
+
+function say(text, failed) {
+  message.className = failed ? "failed" : "";
+  message.textContent = text;
+}
+
+// gives true if everything went well
+async function ask(address, method, choice) {
+  let answer;
+  try {
+    const request = { method: method };
+    if (choice) {
+      request.headers = { "Content-Type": "application/json" };
+      request.body = JSON.stringify(choice);
+    }
+    answer = await fetch(address, request);
+  } catch {
+    say("The app does not answer. Check that Terminal and Docker are still running, then load this page again.", true);
+    return false;
+  }
+  if (!answer.ok) {
+    let reason = "Something went wrong. Look in Terminal for the reason.";
+    try { reason = (await answer.json()).detail || reason; } catch {}
+    say(reason, true);
+    return false;
+  }
+  shop = await answer.json();
+  return true;
+}
+
+async function matchEasyPayments() {
+  nextButton.disabled = true;
+  if (await ask("/match", "POST")) {
+    const matched = shop.payments.filter(payment => payment.problem !== null).length;
+    say(matched + " payments had the right order number, name and amount.");
+  }
+  showShop();
+}
+
+async function askAi() {
+  aiWorks = true;
+  openPayment = null;
+  stopWanted = false;
+  let allWell = true;
+  while (allWell && !stopWanted) {
+    const payment = shop.payments.find(payment => payment.problem === null);
+    if (!payment) break;
+    showShop();
+    document.getElementById(payment.payment_number).className = "asked";
+    say("The AI reads the payment from " + payment.payer + ".");
+    allWell = await ask("/ask-ai/" + encodeURIComponent(payment.payment_number), "POST");
+  }
+  if (allWell) say(stopWanted ? "Stopped. All answers until now are saved." : "The AI has read all payments.");
+  aiWorks = false;
+  stopWanted = false;
+  showShop();
+}
+
+nextButton.addEventListener("click", () => {
+  if (aiWorks) {
+    stopWanted = true;
+    nextButton.textContent = "Stopping";
+    nextButton.disabled = true;
+  } else if (nextButton.textContent === "Ask the AI") askAi();
+  else matchEasyPayments();
+});
+
+againButton.addEventListener("click", async () => {
+  openPayment = null;
+  if (await ask("/start-again", "POST")) say("All payments wait again.");
+  showShop();
+});
+
+ask("/shop", "GET").then(allWell => {
+  if (!allWell) {
+    headline.textContent = "The shop is closed";
+    return;
+  }
+  say("The shop has " + shop.order_count + " orders.");
+  showShop();
+});
+</script>
+</body>
+</html>

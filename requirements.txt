@@ -1,3 +1,4 @@
+fastapi[standard]==0.168.4
 openai==3.76.1
 psycopg[binary]==3.3.11
 pytest==9.2.0

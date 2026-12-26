@@ -8,6 +8,8 @@ All names, orders and payments are made up.
 
 **Try it: [stageor.github.io/ai-payment-reconciler](https://stageor.github.io/ai-payment-reconciler/)**. Pick a payment, find its order yourself, and compare your answer with the tool.
 
+That page shows saved answers. The real app runs on your own computer: it asks the AI live, and a person decides about the payments that are left. See [Start the app](#start-the-app).
+
 ## Result
 
 The final exam has 47 new payments with new customers, new items and new kinds of problems. It was saved on GitHub before the first run, and the question and the checks were not changed after it. I ran it three times, because the AI does not always give the same answer.
@@ -51,12 +53,15 @@ This is one run on practice data, which I also used to build the search. So it s
 3. `ask_ai.py` sends the other payments to the AI, one by one. The AI suggests an order and says what the problem is.
 4. `checks.py` checks every suggestion. Does the order exist? Is the amount right? Does the name fit? Was the order already paid? Does another order fit just as well? If something is wrong, the answer becomes "not sure" and a person looks at it.
 
+5. A person decides about "not sure" payments in the app. The most likely orders come first, and the program counts the money. The AI can not change a choice of a person.
+
 The program always counts the money again, because the AI once invented a payment of 5 euro to make the numbers fit.
 
 ## What it can not do
 
 - All data is made up, by the same person who built the tool. Real bank data will be messier.
 - In a big shop more payments go to a person, because the AI is more careful when it reads orders from the search.
+- The app has no login and one shop for everybody, so it is only for your own computer now.
 - It needs about 6 to 10 seconds for each payment that the rules can not match.
 - It does not see that an order was paid twice if the second payment has no order number. It says "not sure" there.
 
@@ -77,6 +82,21 @@ ollama pull embeddinggemma
 ```
 docker compose run --rm --build tool
 ```
+
+## Start the app
+
+Only the database runs in Docker here:
+
+```
+docker compose up -d --wait database
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/fastapi run app.py --host 127.0.0.1
+```
+
+Then open http://127.0.0.1:8000. First match the easy payments, then ask the AI, then decide about the rest. The shop is filled again each time the app starts.
+
+`app.py` is the server, made with FastAPI. `web/index.html` is the page. The page sends one payment at a time, so you see each answer when it is ready, and you can stop at any time.
 
 ## Work on the code
 
@@ -118,7 +138,7 @@ Check only the search:
 .venv/bin/python score_meaning.py
 ```
 
-Run the tests. They need no AI and no database:
+Run the tests. They need no AI. The tests of the app need the database, and they fill the shop again:
 
 ```
 .venv/bin/python -m pytest

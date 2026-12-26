@@ -97,3 +97,20 @@ def is_clear_match(order_numbers, payment, orders, paid_orders):
         if word not in payment_words:
             return False
     return check_answer(order_numbers, "none", payment, orders, paid_orders) == ""
+
+
+# person picks orders, program says what is wrong with money, so words are always same
+def name_problem(amount, order_numbers, orders, paid_orders, more_will_come):
+    if order_numbers == []:
+        return "no order"
+    order_total = 0
+    for order_number in order_numbers:
+        order_total = order_total + orders[order_number]["amount"]
+    if amount < order_total and more_will_come:
+        return "part payment"
+    if amount != order_total:
+        return "wrong amount"
+    for order_number in order_numbers:
+        if order_number in paid_orders:
+            return "paid twice"
+    return "none"

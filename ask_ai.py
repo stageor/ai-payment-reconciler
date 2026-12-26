@@ -116,6 +116,99 @@ def read_paid_orders(database):
     return paid_orders
 
 
+# collects everything that stays same for all questions
+def prepare_shop(database):
+    orders = read_orders(database)
+    shop = {"orders": orders, "order_lines": write_order_lines(database)}
+
+    shop["use_search"] = len(orders) > small_shop
+    shop["question_name"] = question_for_small_shop
+    if shop["use_search"]:
+        shop["question_name"] = question_for_big_shop
+        shop["word_list"] = make_word_list(orders.values())
+        shop["items"] = []
+        for order in orders.values():
+            if order["item"] not in shop["items"]:
+                shop["items"].append(order["item"])
+        shop["item_numbers"] = get_numbers(shop["items"])
+
+    with open("questions/" + shop["question_name"] + ".txt") as question_file:
+        shop["empty_question"] = question_file.read()
+
+    # all payments that rules do not understand
+    left_over = database.execute(
+        """
+        select payment_number, payer, amount, note, paid_date
+        from payments
+        where payment_number not in (select payment_number from results where found_by = 'rule')
+        order by payment_number
+        """
+    ).fetchall()
+    shop["left_over"] = []
+    for payment_number, payer, amount, note, paid_date in left_over:
+        shop["left_over"].append({"payment_number": payment_number, "payer": payer, "amount": amount, "note": note, "paid_date": paid_date})
+    return shop
+
+
+# asks ai about one payment, checks answer and saves it in database
+def answer_payment(database, shop, payment):
+    orders = shop["orders"]
+    # old answer of ai is removed, so payment can be asked again
+    database.execute(
+        "delete from results where payment_number = %s and found_by = 'ai'", (payment["payment_number"],)
+    )
+    paid_orders = read_paid_orders(database)
+
+    shown_orders = list(orders)
+    other_payments = shop["left_over"]
+    if shop["use_search"]:
+        meant_item = get_meant_item(payment["note"], shop["items"], shop["item_numbers"])
+        shown_orders = find_orders(payment, shop["word_list"], len(orders), orders_to_show, meant_item)
+        other_payments = find_other_payments(payment, shop["left_over"])
+
+    question = shop["empty_question"].replace("ALL_ORDERS", write_order_list(shop["order_lines"], shown_orders))
+    question = question.replace("WAITING_PAYMENTS", write_payment_list(other_payments))
+    question = question.replace("PAYER", payment["payer"])
+    question = question.replace("AMOUNT", str(payment["amount"]))
+    question = question.replace("PAID_DATE", str(payment["paid_date"]))
+    question = question.replace("NOTE", payment["note"])
+
+    start_time = time.time()
+    answer_text, question_length = ask_ai(question)
+    seconds = round(time.time() - start_time, 1)
+
+    order_numbers, problem = read_answer(answer_text)
+    if shop["use_search"] and problem == "not sure" and is_clear_match(order_numbers, payment, orders, paid_orders):
+        problem = "none"
+    why_not_sure = check_answer(order_numbers, problem, payment, orders, paid_orders)
+    if why_not_sure != "":
+        order_numbers = []
+        problem = "not sure"
+
+    # no order and not sure are saved with empty order number
+    for order_number in order_numbers or [None]:
+        database.execute(
+            "insert into results (payment_number, order_number, problem, found_by, why) values (%s, %s, %s, 'ai', %s)",
+            (payment["payment_number"], order_number, problem, why_not_sure),
+        )
+    # saved after each answer, so nothing is lost if program stops
+    database.commit()
+
+    return {
+        "payment_number": payment["payment_number"],
+        "payer": payment["payer"],
+        "amount": str(payment["amount"]),
+        "note": payment["note"],
+        "shown_orders": shown_orders,
+        "orders": order_numbers,
+        "problem": problem,
+        "why_not_sure": why_not_sure,
+        "ai_words": answer_text,
+        "seconds": seconds,
+        "question_length": question_length,
+    }
+
+
 # this part runs only when this file is started directly
 if __name__ == "__main__":
     # word after ask_ai.py is name for file with answers
@@ -129,106 +222,23 @@ if __name__ == "__main__":
     with open_database() as database:
         # old ai answers are removed, answers of rules stay
         database.execute("delete from results where found_by = 'ai'")
-        order_lines = write_order_lines(database)
+        shop = prepare_shop(database)
 
-        orders = read_orders(database)
-        use_search = len(orders) > small_shop
-        question_name = question_for_small_shop
-        if use_search:
-            question_name = question_for_big_shop
-            word_list = make_word_list(orders.values())
-            items = []
-            for order in orders.values():
-                if order["item"] not in items:
-                    items.append(order["item"])
-            item_numbers = get_numbers(items)
-
-        with open("questions/" + question_name + ".txt") as question_file:
-            empty_question = question_file.read()
-
-        paid_orders = read_paid_orders(database)
-
-        left_over = database.execute(
-            """
-            select payment_number, payer, amount, note, paid_date
-            from payments
-            where payment_number not in (select payment_number from results)
-            order by payment_number
-            """
-        ).fetchall()
-
-        waiting_payments = []
-        for payment_number, payer, amount, note, paid_date in left_over:
-            waiting_payments.append({"payment_number": payment_number, "payer": payer, "amount": amount, "note": note, "paid_date": paid_date})
-
-        print("orders in shop:", len(orders), "  question:", question_name)
-        print("ai reads", len(left_over), "payments, please wait...")
+        print("orders in shop:", len(shop["orders"]), "  question:", shop["question_name"])
+        print("ai reads", len(shop["left_over"]), "payments, please wait...")
         print()
 
-        for payment in waiting_payments:
-            payment_number = payment["payment_number"]
-            payer = payment["payer"]
-            amount = payment["amount"]
-            note = payment["note"]
-            shown_orders = list(orders)
-            other_payments = waiting_payments
-            if use_search:
-                meant_item = get_meant_item(note, items, item_numbers)
-                shown_orders = find_orders(payment, word_list, len(orders), orders_to_show, meant_item)
-                other_payments = find_other_payments(payment, waiting_payments)
-
-            question = empty_question.replace("ALL_ORDERS", write_order_list(order_lines, shown_orders))
-            question = question.replace("WAITING_PAYMENTS", write_payment_list(other_payments))
-            question = question.replace("PAYER", payer)
-            question = question.replace("AMOUNT", str(amount))
-            question = question.replace("PAID_DATE", str(payment["paid_date"]))
-            question = question.replace("NOTE", note)
-
-            start_time = time.time()
+        for payment in shop["left_over"]:
             try:
-                answer_text, question_length = ask_ai(question)
+                answer = answer_payment(database, shop, payment)
             except APIConnectionError:
                 sys.exit("ai is not running. open ollama app and start again.")
-            seconds = round(time.time() - start_time, 1)
 
-            order_numbers, problem = read_answer(answer_text)
-            if use_search and problem == "not sure" and is_clear_match(order_numbers, payment, orders, paid_orders):
-                problem = "none"
-            why_not_sure = check_answer(order_numbers, problem, payment, orders, paid_orders)
-            if why_not_sure != "":
-                order_numbers = []
-                problem = "not sure"
-            if problem == "none":
-                paid_orders = paid_orders + order_numbers
-
-            # no order and not sure are saved with empty order number
-            for order_number in order_numbers or [None]:
-                database.execute(
-                    "insert into results (payment_number, order_number, problem, found_by) values (%s, %s, %s, 'ai')",
-                    (payment_number, order_number, problem),
-                )
-            # saved after each answer, so nothing is lost if program stops
-            database.commit()
-
-            saved_answers.append(
-                {
-                    "payment_number": payment_number,
-                    "payer": payer,
-                    "amount": str(amount),
-                    "note": note,
-                    "shown_orders": shown_orders,
-                    "orders": order_numbers,
-                    "problem": problem,
-                    "why_not_sure": why_not_sure,
-                    "ai_words": answer_text,
-                    "seconds": seconds,
-                    "question_length": question_length,
-                }
-            )
+            saved_answers.append(answer)
             with open("ai_answers/" + answers_name + ".json", "w") as answers_file:
                 json.dump(saved_answers, answers_file, indent=2)
 
-            print(payment_number, " ", payer.ljust(12), note.ljust(26), "->", order_numbers, problem, " ", why_not_sure)
+            print(answer["payment_number"], " ", answer["payer"].ljust(12), answer["note"].ljust(26), "->", answer["orders"], answer["problem"], " ", answer["why_not_sure"])
 
     print()
     print("finished")

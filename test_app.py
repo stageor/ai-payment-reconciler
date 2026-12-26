@@ -1,0 +1,161 @@
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+from psycopg import OperationalError
+
+from database import open_database
+
+# on laptop database can be closed, then only these tests are left out. github always has database
+try:
+    open_database().close()
+except OperationalError:
+    if os.environ.get("CI"):
+        raise
+    pytest.skip("database is not running", allow_module_level=True)
+
+import ask_ai
+from app import app
+
+browser = TestClient(app)
+
+
+def count_waiting(shop):
+    waiting = 0
+    for payment in shop["payments"]:
+        if payment["problem"] is None:
+            waiting = waiting + 1
+    return waiting
+
+
+def test_page_opens():
+    answer = browser.get("/")
+    assert answer.status_code == 200
+    assert "AI Payment Reconciler" in answer.text
+
+
+def test_all_payments_wait_at_start():
+    shop = browser.post("/start-again").json()
+    assert shop["order_count"] == 44
+    assert len(shop["payments"]) == 46
+    assert count_waiting(shop) == 46
+
+
+def test_button_matches_easy_payments():
+    browser.post("/start-again")
+    shop = browser.post("/match").json()
+    assert count_waiting(shop) == 26
+    second_payment = shop["payments"][1]
+    assert second_payment["orders"] == [1003]
+    assert second_payment["amount"] == "37.98"
+    # answers are saved in database, so new visit shows them too
+    assert browser.get("/shop").json() == shop
+
+
+def test_payment_that_came_twice_is_seen():
+    browser.post("/start-again")
+    shop = browser.post("/match").json()
+    problems = {}
+    for payment in shop["payments"]:
+        problems[payment["payment_number"]] = payment["problem"]
+    assert problems["P14"] == "none"
+    assert problems["P17"] == "paid twice"
+
+
+# tests must not need real ai, so this one gives prepared answer
+def use_prepared_answer(monkeypatch, answer_text):
+    monkeypatch.setattr(ask_ai, "ask_ai", lambda question: (answer_text, 100))
+
+
+def find_payment(shop, payment_number):
+    for payment in shop["payments"]:
+        if payment["payment_number"] == payment_number:
+            return payment
+
+
+def test_answer_of_ai_is_saved(monkeypatch):
+    browser.post("/start-again")
+    browser.post("/match")
+    use_prepared_answer(monkeypatch, "reason: same name\norders: 1024\nproblem: none")
+    shop = browser.post("/ask-ai/P03").json()
+    assert find_payment(shop, "P03")["orders"] == [1024]
+    assert count_waiting(shop) == 25
+
+
+def test_wrong_answer_of_ai_goes_to_person(monkeypatch):
+    browser.post("/start-again")
+    browser.post("/match")
+    use_prepared_answer(monkeypatch, "reason: same amount\norders: 1039\nproblem: none")
+    payment = find_payment(browser.post("/ask-ai/P45").json(), "P45")
+    assert payment["orders"] == []
+    assert payment["problem"] == "not sure"
+    assert payment["why"] == "name does not fit"
+
+
+def test_ai_is_not_asked_about_easy_payment():
+    browser.post("/start-again")
+    browser.post("/match")
+    assert browser.post("/ask-ai/P02").status_code == 404
+
+
+# makes one payment not sure, then person can decide
+def make_not_sure(monkeypatch, payment_number):
+    browser.post("/start-again")
+    browser.post("/match")
+    use_prepared_answer(monkeypatch, "reason: two orders fit\norders:\nproblem: not sure")
+    browser.post("/ask-ai/" + payment_number)
+
+
+def test_person_sees_best_orders_first(monkeypatch):
+    make_not_sure(monkeypatch, "P43")
+    possible_orders = browser.get("/possible-orders/P43").json()
+    assert len(possible_orders) == 44
+    first_two = [possible_orders[0]["order_number"], possible_orders[1]["order_number"]]
+    assert sorted(first_two) == [1041, 1042]
+
+
+def test_choice_of_person_is_saved_and_can_be_changed(monkeypatch):
+    make_not_sure(monkeypatch, "P43")
+    payment = find_payment(browser.post("/choose/P43", json={"orders": [1042]}).json(), "P43")
+    assert payment["orders"] == [1042]
+    assert payment["problem"] == "none"
+    assert payment["found_by"] == "person"
+
+    payment = find_payment(browser.post("/choose/P43", json={"orders": [1041]}).json(), "P43")
+    assert payment["orders"] == [1041]
+    # ai can not change it later
+    assert browser.post("/ask-ai/P43").status_code == 409
+
+
+def test_program_names_problem_for_person(monkeypatch):
+    make_not_sure(monkeypatch, "P42")
+    answers = [
+        [{"orders": [1037]}, "wrong amount"],
+        [{"orders": [1037], "more_will_come": True}, "part payment"],
+        [{"orders": []}, "no order"],
+    ]
+    for choice, problem in answers:
+        shop = browser.post("/choose/P42", json=choice).json()
+        assert find_payment(shop, "P42")["problem"] == problem
+
+
+def test_person_can_not_choose_order_that_does_not_exist(monkeypatch):
+    make_not_sure(monkeypatch, "P43")
+    assert browser.post("/choose/P43", json={"orders": [9999]}).status_code == 400
+    assert find_payment(browser.get("/shop").json(), "P43")["problem"] == "not sure"
+
+
+def test_person_is_not_asked_about_matched_payment():
+    browser.post("/start-again")
+    browser.post("/match")
+    assert browser.post("/choose/P02", json={"orders": [1004]}).status_code == 404
+
+
+def test_order_paid_in_two_halves_is_paid(monkeypatch):
+    make_not_sure(monkeypatch, "P42")
+    use_prepared_answer(monkeypatch, "reason: half\norders: 1034\nproblem: part payment")
+    for payment_number, is_paid in [["P01", False], ["P05", True]]:
+        browser.post("/ask-ai/" + payment_number)
+        for order in browser.get("/possible-orders/P42").json():
+            if order["order_number"] == 1034:
+                assert order["paid"] == is_paid

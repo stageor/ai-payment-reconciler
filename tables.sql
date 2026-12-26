@@ -27,5 +27,7 @@ create table results (
     -- empty if payment has no order here
     order_number integer references orders,
     problem text not null,
-    found_by text not null
+    found_by text not null,
+    -- only for not sure: says why person must look at it
+    why text
 );

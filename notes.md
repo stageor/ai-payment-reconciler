@@ -87,3 +87,17 @@
 - shop with 5000 orders: 38 out of 46 right, 1 wrong, 7 for person. simple rules alone find 20
 - i did not change anything to get better exam number. exam is used now, so next change needs new exam
 - lesson: do not add search only because everybody does it. measure first
+
+## 13. web app
+
+- page asks server about one payment after other. before, program had to finish all 26 first and nobody saw anything
+- each answer is saved at once, so nothing is lost if i stop
+- app asks ai exactly same questions as program in terminal. i compared them letter by letter, so exam result still counts
+- live run in app: 20 payments by rules, 21 by ai, 5 for person
+
+## 14. app said not paid, but order was paid
+
+- what broke: noor paid hoodie in two halves. list for person still said "not paid", because program only looked for one payment that fits exactly
+- person could choose this order again by mistake
+- how i fixed it: program adds all payments of order together now
+- lesson: ai was right here, my own simple code was wrong. test that part too
