@@ -13,9 +13,12 @@ from meaning import get_meant_item, get_numbers
 model_name = "gemma4:12b"
 
 # questions are saved in questions folder
-best_question = "5_search"
+# ai is better when it sees whole small shop, so search starts only when shop is bigger
+small_shop = 50
+question_for_small_shop = "4_not_sure"
+question_for_big_shop = "5_search"
 
-# ai reads only this many orders. in shop with 5000 orders right one was always in first 20
+# in big shop ai reads only this many orders. in shop with 5000 orders right one was always in first 20
 orders_to_show = 20
 
 # inside docker compose.yaml gives other address of same ai
@@ -115,17 +118,10 @@ def read_paid_orders(database):
 
 # this part runs only when this file is started directly
 if __name__ == "__main__":
-    question_name = best_question
+    # word after ask_ai.py is name for file with answers
+    answers_name = "last"
     if len(sys.argv) > 1:
-        question_name = sys.argv[1]
-
-    # exam runs three times, so each run needs own file name
-    answers_name = question_name
-    if len(sys.argv) > 2:
-        answers_name = sys.argv[2]
-
-    with open("questions/" + question_name + ".txt") as question_file:
-        empty_question = question_file.read()
+        answers_name = sys.argv[1]
 
     os.makedirs("ai_answers", exist_ok=True)
     saved_answers = []
@@ -136,12 +132,19 @@ if __name__ == "__main__":
         order_lines = write_order_lines(database)
 
         orders = read_orders(database)
-        word_list = make_word_list(orders.values())
-        items = []
-        for order in orders.values():
-            if order["item"] not in items:
-                items.append(order["item"])
-        item_numbers = get_numbers(items)
+        use_search = len(orders) > small_shop
+        question_name = question_for_small_shop
+        if use_search:
+            question_name = question_for_big_shop
+            word_list = make_word_list(orders.values())
+            items = []
+            for order in orders.values():
+                if order["item"] not in items:
+                    items.append(order["item"])
+            item_numbers = get_numbers(items)
+
+        with open("questions/" + question_name + ".txt") as question_file:
+            empty_question = question_file.read()
 
         paid_orders = read_paid_orders(database)
 
@@ -158,7 +161,7 @@ if __name__ == "__main__":
         for payment_number, payer, amount, note, paid_date in left_over:
             waiting_payments.append({"payment_number": payment_number, "payer": payer, "amount": amount, "note": note, "paid_date": paid_date})
 
-        print("question:", question_name)
+        print("orders in shop:", len(orders), "  question:", question_name)
         print("ai reads", len(left_over), "payments, please wait...")
         print()
 
@@ -167,11 +170,15 @@ if __name__ == "__main__":
             payer = payment["payer"]
             amount = payment["amount"]
             note = payment["note"]
-            meant_item = get_meant_item(note, items, item_numbers)
-            shown_orders = find_orders(payment, word_list, len(orders), orders_to_show, meant_item)
+            shown_orders = list(orders)
+            other_payments = waiting_payments
+            if use_search:
+                meant_item = get_meant_item(note, items, item_numbers)
+                shown_orders = find_orders(payment, word_list, len(orders), orders_to_show, meant_item)
+                other_payments = find_other_payments(payment, waiting_payments)
 
             question = empty_question.replace("ALL_ORDERS", write_order_list(order_lines, shown_orders))
-            question = question.replace("WAITING_PAYMENTS", write_payment_list(find_other_payments(payment, waiting_payments)))
+            question = question.replace("WAITING_PAYMENTS", write_payment_list(other_payments))
             question = question.replace("PAYER", payer)
             question = question.replace("AMOUNT", str(amount))
             question = question.replace("PAID_DATE", str(payment["paid_date"]))
@@ -185,7 +192,7 @@ if __name__ == "__main__":
             seconds = round(time.time() - start_time, 1)
 
             order_numbers, problem = read_answer(answer_text)
-            if problem == "not sure" and is_clear_match(order_numbers, payment, orders, paid_orders):
+            if use_search and problem == "not sure" and is_clear_match(order_numbers, payment, orders, paid_orders):
                 problem = "none"
             why_not_sure = check_answer(order_numbers, problem, payment, orders, paid_orders)
             if why_not_sure != "":

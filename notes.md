@@ -55,3 +55,35 @@
 - customer paid same order again and wrote only "for the jacket". ai did not see that order is already paid
 - customer wrote order number of other customer. ai stopped at this number, two times out of three for one payment and always for other one
 - i do not fix these now, because then exam would not be honest any more
+
+## 9. my search looked too good
+
+- i made shop with 5000 orders and searched for 22 messy payments. right order was first 20 times
+- why it was too good: when two orders had same points, smaller number came first. right orders all had small numbers
+- how i fixed it: if points are same, newer order is first. 20 became 17
+- later i added first letters of names, then it was 20 again, and this time honest
+- lesson: when result is very good, first look for mistake in test
+
+## 10. search by meaning
+
+- customer writes "knapsack", shop calls it backpack. search by word can not find this
+- small ai model turns text into 768 numbers, and texts with same meaning get similar numbers
+- 12 new payments with other words: right order was in first 20 for 4 payments by word, 7 with meaning, 12 when i added first letters too
+- lesson: simple rule for first letters helped more than ai model
+
+## 11. ai compared payment with itself
+
+- what broke: with search, practice went from 45 right to 40
+- why: list of orders was short now, but list of waiting payments was long and had same payment in it. ai said gym payment matches exactly, but no order was shown
+- how i fixed it: ai sees only other payments from people with similar name
+- then ai was too careful: it named right order and still said not sure. now program accepts it, if whole name and exact amount fit and no other order fits just as good. result: 44 right
+
+## 12. search made exam worse
+
+- same exam, three runs: 38, 37 and 37 right, and 3 wrong each time. without search it was 43, 44, 43 and 0 wrong
+- search was not problem, right order was always in list. ai answered worse with new question
+- example: note was "lunch box of my cousin Mateo". ai said payer K. Cruz is not Mateo Cruz
+- what i did: search is only for shops with more than 50 orders. smaller shop gets exactly same questions as before
+- shop with 5000 orders: 38 out of 46 right, 1 wrong, 7 for person. simple rules alone find 20
+- i did not change anything to get better exam number. exam is used now, so next change needs new exam
+- lesson: do not add search only because everybody does it. measure first

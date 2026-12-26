@@ -24,19 +24,40 @@ If the shop used only the simple rules, 27 customers who already sent money woul
 
 On the practice data the tool gets 45 of 46, but I wrote the checks after seeing those mistakes. The exam is the honest number.
 
+## Does search help?
+
+A big shop has too many orders for one question. So I added a search that picks up to 20 possible orders for each payment, and the AI reads only those (this is called retrieval, or RAG). Then I ran the same final exam again, three times. The code was saved on GitHub before the first run.
+
+| Final exam, 47 payments | Right | Wrong | No answer |
+|---|---|---|---|
+| AI reads all orders | 43, 44, 43 | 0, 0, 0 | 4, 3, 4 |
+| AI reads only orders from search | 38, 37, 37 | 3, 3, 3 | 6, 7, 7 |
+
+**Search made it worse in a small shop.** The search did not lose any right order, but the AI answered worse with the shorter question. The three wrong answers all said "no order", so no money went to a wrong order.
+
+That is why the tool uses search only when a shop has more than 50 orders. I tested this with the practice payments inside a made-up shop with 5,000 orders:
+
+| Shop with 5,000 orders, 46 practice payments | Right | Wrong | No answer |
+|---|---|---|---|
+| Simple rules, no AI | 20 | 0 | 26 |
+| Rules, search, AI and checks | 38 | 1 | 7 |
+
+This is one run on practice data, which I also used to build the search. So it shows that the tool works in a big shop, but it is not an exam.
+
 ## How it works
 
 1. `rules.sql` matches a payment when the order number, the amount and the name are all the same.
-2. `ask_ai.py` sends the other payments to the AI, one by one. The AI suggests an order and says what the problem is.
-3. `checks.py` checks every suggestion. Does the order exist? Is the amount right? Does the name fit? Was the order already paid? Does another order fit just as well? If something is wrong, the answer becomes "not sure" and a person looks at it.
+2. In a shop with more than 50 orders, `find_orders.py` picks up to 20 possible orders for each payment. Orders get points for each word they share with the payment, and a rare word gives more points. One letter counts too, so "Lena F" can find Lena Fischer. If the customer used another word for the item, `meaning.py` finds the closest item with a small AI model, so "knapsack" finds a backpack.
+3. `ask_ai.py` sends the other payments to the AI, one by one. The AI suggests an order and says what the problem is.
+4. `checks.py` checks every suggestion. Does the order exist? Is the amount right? Does the name fit? Was the order already paid? Does another order fit just as well? If something is wrong, the answer becomes "not sure" and a person looks at it.
 
 The program always counts the money again, because the AI once invented a payment of 5 euro to make the numbers fit.
 
 ## What it can not do
 
 - All data is made up, by the same person who built the tool. Real bank data will be messier.
-- All orders must fit into one question for the AI. About 50 orders are fine, but a bigger shop needs a step that picks the possible orders first.
-- It needs about 6 seconds for each payment that the rules can not match.
+- In a big shop more payments go to a person, because the AI is more careful when it reads orders from the search.
+- It needs about 6 to 10 seconds for each payment that the rules can not match.
 - It does not see that an order was paid twice if the second payment has no order number. It says "not sure" there.
 
 What broke while I was building it, and how I fixed it, is in [notes.md](notes.md).
@@ -44,10 +65,11 @@ What broke while I was building it, and how I fixed it, is in [notes.md](notes.m
 ## Run it
 
 1. Install [Docker](https://www.docker.com/products/docker-desktop/) and [Ollama](https://ollama.com/download), and open both.
-2. Get the free AI model, about 8 GB:
+2. Get the free AI model, about 8 GB. The second one is small, about 620 MB, and only a big shop needs it:
 
 ```
 ollama pull gemma4:12b
+ollama pull embeddinggemma
 ```
 
 3. Start everything with one command. It starts the database, makes the practice data, matches the payments and shows the marks:
@@ -76,8 +98,24 @@ Run the exam:
 ```
 .venv/bin/python load_data.py exam
 .venv/bin/python match_payments.py
-.venv/bin/python ask_ai.py 4_not_sure exam_1
+.venv/bin/python ask_ai.py exam_1
 .venv/bin/python score.py exam
+```
+
+Run the shop with 5,000 orders:
+
+```
+.venv/bin/python load_data.py big
+.venv/bin/python match_payments.py
+.venv/bin/python ask_ai.py big_shop
+.venv/bin/python score.py big
+```
+
+Check only the search:
+
+```
+.venv/bin/python score_search.py
+.venv/bin/python score_meaning.py
 ```
 
 Run the tests. They need no AI and no database:

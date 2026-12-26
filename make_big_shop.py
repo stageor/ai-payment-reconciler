@@ -1,5 +1,6 @@
 import csv
 import random
+import shutil
 
 # same number gives same orders each time
 random.seed(7)
@@ -46,5 +47,9 @@ with open("data/big_orders.csv", "w", newline="") as big_file:
     writer = csv.DictWriter(big_file, fieldnames=list(orders[0]))
     writer.writeheader()
     writer.writerows(orders)
+
+# payments stay same, only shop around them is bigger
+shutil.copy("data/practice_payments.csv", "data/big_payments.csv")
+shutil.copy("data/practice_answers.json", "data/big_answers.json")
 
 print("orders in big shop:", len(orders))
