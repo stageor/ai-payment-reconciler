@@ -14,6 +14,7 @@ except OperationalError:
         raise
     pytest.skip("database is not running", allow_module_level=True)
 
+import app as app_file
 import ask_ai
 from app import app
 
@@ -159,3 +160,58 @@ def test_order_paid_in_two_halves_is_paid(monkeypatch):
         for order in browser.get("/possible-orders/P42").json():
             if order["order_number"] == 1034:
                 assert order["paid"] == is_paid
+
+
+def test_visitors_do_not_see_each_other():
+    other_browser = TestClient(app)
+    browser.post("/start-again")
+    other_browser.post("/start-again")
+    browser.post("/match")
+    assert count_waiting(browser.get("/shop").json()) == 26
+    assert count_waiting(other_browser.get("/shop").json()) == 46
+
+
+def test_strange_cookie_gets_new_shop():
+    strange_browser = TestClient(app, cookies={"visitor": "x-drop-table-visitors"})
+    answer = strange_browser.get("/shop")
+    assert answer.status_code == 200
+    assert len(answer.cookies["visitor"]) == 32
+
+
+def test_old_shops_are_removed():
+    old_browser = TestClient(app)
+    old_browser.get("/shop")
+    visitor = old_browser.cookies["visitor"]
+    with open_database() as database:
+        database.execute("update visitors set last_seen = now() - interval '2 days' where visitor = %s", (visitor,))
+    # new visitor comes and cleans
+    TestClient(app).get("/shop")
+    with open_database() as database:
+        left = database.execute(
+            "select count(*) from information_schema.schemata where schema_name = %s", ("shop_" + visitor,)
+        ).fetchone()[0]
+    assert left == 0
+
+
+def test_ai_stops_at_limit_but_person_can_go_on(monkeypatch):
+    new_browser = TestClient(app)
+    new_browser.post("/match")
+    use_prepared_answer(monkeypatch, "reason: same name\norders: 1024\nproblem: none")
+    monkeypatch.setattr(app_file, "visitor_limit", 1)
+    assert new_browser.post("/ask-ai/P03").status_code == 200
+    assert new_browser.post("/ask-ai/P01").status_code == 429
+    # start again does not give new questions
+    new_browser.post("/start-again")
+    new_browser.post("/match")
+    assert new_browser.post("/ask-ai/P01").status_code == 429
+    shop = new_browser.post("/choose/P01", json={"orders": [1034], "more_will_come": True}).json()
+    assert find_payment(shop, "P01")["problem"] == "part payment"
+
+
+def test_daily_limit_counts_all_visitors(monkeypatch):
+    use_prepared_answer(monkeypatch, "reason: same name\norders: 1024\nproblem: none")
+    with open_database() as database:
+        asked = database.execute("select coalesce(sum(questions), 0) from ai_questions where day = current_date").fetchone()[0]
+    monkeypatch.setattr(app_file, "daily_limit", asked + 1)
+    assert TestClient(app).post("/ask-ai/P03").status_code == 200
+    assert TestClient(app).post("/ask-ai/P03").status_code == 429

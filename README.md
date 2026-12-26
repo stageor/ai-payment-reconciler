@@ -61,7 +61,7 @@ The program always counts the money again, because the AI once invented a paymen
 
 - All data is made up, by the same person who built the tool. Real bank data will be messier.
 - In a big shop more payments go to a person, because the AI is more careful when it reads orders from the search.
-- The app has no login and one shop for everybody, so it is only for your own computer now.
+- The app has no login. Each browser gets its own shop, and it is removed after a day.
 - It needs about 6 to 10 seconds for each payment that the rules can not match.
 - It does not see that an order was paid twice if the second payment has no order number. It says "not sure" there.
 
@@ -94,9 +94,21 @@ python3 -m venv .venv
 .venv/bin/fastapi run app.py --host 127.0.0.1
 ```
 
-Then open http://127.0.0.1:8000. First match the easy payments, then ask the AI, then decide about the rest. The shop is filled again each time the app starts.
+Then open http://127.0.0.1:8000. First match the easy payments, then ask the AI, then decide about the rest.
 
 `app.py` is the server, made with FastAPI. `web/index.html` is the page. The page sends one payment at a time, so you see each answer when it is ready, and you can stop at any time.
+
+`visitors.py` gives each visitor an own shop, so two people can use the app together and never see each other's payments. Each shop is a separate schema in the same database.
+
+These settings are for running it online. Without them the app uses the AI on your computer, with no limit:
+
+| Setting | What it does |
+|---|---|
+| `AI_ADDRESS` | Address of the AI |
+| `AI_MODEL` | Name of the model |
+| `AI_KEY` | Key for the AI |
+| `AI_VISITOR_LIMIT` | Most questions for one visitor in a day |
+| `AI_DAILY_LIMIT` | Most questions for all visitors in a day |
 
 ## Work on the code
 

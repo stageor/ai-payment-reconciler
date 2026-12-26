@@ -101,3 +101,16 @@
 - person could choose this order again by mistake
 - how i fixed it: program adds all payments of order together now
 - lesson: ai was right here, my own simple code was wrong. test that part too
+
+## 15. two visitors, one shop
+
+- problem: everybody used same tables. if two people open app together, they change each other's payments
+- how i fixed it: each visitor gets own schema, it is like own folder inside database. cookie remembers which one. old sql did not change at all
+- shop is removed after one day, and there are never more than about 300
+- cookie comes from browser and can be anything, so program accepts only names that it could have made itself
+
+## 16. limit for ai
+
+- online ai costs money for each question, so there is limit for one visitor and for whole day
+- first idea was to count after answer. but then many people could ask at same moment and pass limit. now question is counted before ai gets it
+- when limit is reached, person can still choose orders. app does not stop working

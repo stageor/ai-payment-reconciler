@@ -1,6 +1,8 @@
+import os
 import sys
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from openai import APIConnectionError, NotFoundError
 from psycopg import OperationalError
@@ -8,20 +10,34 @@ from pydantic import BaseModel
 
 from ask_ai import answer_payment, model_name, prepare_shop, read_orders
 from checks import name_problem
-from database import open_database
 from find_orders import find_orders, make_word_list
 from load_data import fill_shop
+from visitors import count_question, data_name, is_good_name, make_name, make_visitor_tables, open_shop
 
-data_name = "practice"
+# online ai costs money, so there is limit for each day. 0 means no limit, like on my laptop
+visitor_limit = int(os.environ.get("AI_VISITOR_LIMIT", "0"))
+daily_limit = int(os.environ.get("AI_DAILY_LIMIT", "0"))
 
 app = FastAPI(title="AI Payment Reconciler")
 
-# app always starts with fresh shop
 try:
-    with open_database() as database:
-        fill_shop(database, data_name)
+    make_visitor_tables()
 except OperationalError:
     sys.exit("database is not running. open docker and start this first: docker compose up -d --wait database")
+
+
+# cookie remembers visitor, so everybody has own shop
+def find_visitor(request: Request, response: Response):
+    visitor = request.cookies.get("visitor")
+    if not is_good_name(visitor):
+        visitor = make_name()
+        response.set_cookie(
+            "visitor", visitor, max_age=24 * 60 * 60, httponly=True, samesite="lax", secure=request.url.scheme == "https"
+        )
+    return visitor
+
+
+Visitor = Annotated[str, Depends(find_visitor)]
 
 
 # collects everything that page needs
@@ -80,14 +96,15 @@ def find_paid_orders(database, payment_number, orders):
     return paid_orders
 
 
-# gives payment that person may decide, or says why not
+# person decides about payments that wait, are not sure, or were decided by person before.
+# gives payment, or says why not
 def read_payment_for_person(database, payment_number):
     payment = database.execute(
         """
         select payer, amount, note
         from payments
-        where payment_number = %s and payment_number in (
-            select payment_number from results where problem = 'not sure' or found_by = 'person'
+        where payment_number = %s and payment_number not in (
+            select payment_number from results where problem <> 'not sure' and found_by <> 'person'
         )
         """,
         (payment_number,),
@@ -103,24 +120,24 @@ def show_page():
 
 
 @app.get("/shop")
-def show_shop():
-    with open_database() as database:
+def show_shop(visitor: Visitor):
+    with open_shop(visitor) as database:
         return read_shop(database)
 
 
 @app.post("/match")
-def match_easy_payments():
+def match_easy_payments(visitor: Visitor):
     with open("rules.sql") as rules_file:
         rules = rules_file.read()
-    with open_database() as database:
+    with open_shop(visitor) as database:
         database.execute(rules)
         return read_shop(database)
 
 
 # page asks for one payment after other, so person sees each answer when it is ready
 @app.post("/ask-ai/{payment_number}")
-def ask_about_payment(payment_number: str):
-    with open_database() as database:
+def ask_about_payment(payment_number: str, visitor: Visitor):
+    with open_shop(visitor) as database:
         # answer of person is never changed by ai
         by_person = database.execute(
             "select 1 from results where payment_number = %s and found_by = 'person'", (payment_number,)
@@ -130,6 +147,8 @@ def ask_about_payment(payment_number: str):
         shop = prepare_shop(database)
         for payment in shop["left_over"]:
             if payment["payment_number"] == payment_number:
+                if not count_question(database, visitor, visitor_limit, daily_limit):
+                    raise HTTPException(429, "The AI has answered enough questions for today. You can still choose the orders yourself.")
                 try:
                     answer_payment(database, shop, payment)
                 except APIConnectionError:
@@ -142,8 +161,8 @@ def ask_about_payment(payment_number: str):
 
 # gives all orders, most likely ones first
 @app.get("/possible-orders/{payment_number}")
-def show_possible_orders(payment_number: str):
-    with open_database() as database:
+def show_possible_orders(payment_number: str, visitor: Visitor):
+    with open_shop(visitor) as database:
         payment = read_payment_for_person(database, payment_number)
         orders = read_orders(database)
         paid_orders = find_paid_orders(database, payment_number, orders)
@@ -172,8 +191,8 @@ class Choice(BaseModel):
 
 
 @app.post("/choose/{payment_number}")
-def save_choice(payment_number: str, choice: Choice):
-    with open_database() as database:
+def save_choice(payment_number: str, choice: Choice, visitor: Visitor):
+    with open_shop(visitor) as database:
         payment = read_payment_for_person(database, payment_number)
         orders = read_orders(database)
         # same order can not be chosen two times
@@ -194,7 +213,7 @@ def save_choice(payment_number: str, choice: Choice):
 
 
 @app.post("/start-again")
-def start_again():
-    with open_database() as database:
+def start_again(visitor: Visitor):
+    with open_shop(visitor) as database:
         fill_shop(database, data_name)
         return read_shop(database)

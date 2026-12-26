@@ -10,7 +10,8 @@ from database import open_database
 from find_orders import find_orders, find_other_payments, make_word_list
 from meaning import get_meant_item, get_numbers
 
-model_name = "gemma4:12b"
+# online other model and key can be used
+model_name = os.environ.get("AI_MODEL", "gemma4:12b")
 
 # questions are saved in questions folder
 # ai is better when it sees whole small shop, so search starts only when shop is bigger
@@ -24,8 +25,8 @@ orders_to_show = 20
 # inside docker compose.yaml gives other address of same ai
 ai_address = os.environ.get("AI_ADDRESS", "http://localhost:11434/v1")
 
-# ai runs on this laptop, so no real key is needed
-local_ai = OpenAI(base_url=ai_address, api_key="not-needed")
+# ai on this laptop needs no real key
+local_ai = OpenAI(base_url=ai_address, api_key=os.environ.get("AI_KEY", "not-needed"))
 
 
 # gives one line of text for each order

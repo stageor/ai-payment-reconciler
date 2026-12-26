@@ -50,6 +50,7 @@ tr.asked { background: var(--mist); }
 .small { white-space: nowrap; border: 0; border-radius: 0; background: none; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .small:hover { background: none; color: var(--soft); }
 .why { display: flex; justify-content: space-between; gap: 1rem; }
+.why.right { justify-content: flex-end; }
 .panel td { padding: 1.2rem 1.4rem 1.4rem; background: var(--mist); }
 .panel p { margin: 0 0 0.9rem; }
 .choice { display: grid; grid-template-columns: 1.6rem 4rem minmax(0, 12rem) minmax(0, 1fr) 5rem 6.5rem; padding: 0.45rem 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
@@ -148,6 +149,14 @@ function showDate(date) {
 }
 
 function makeResult(payment) {
+  if (payment.problem === null) {
+    const cell = makeCell("result", "");
+    const line = document.createElement("div");
+    line.className = "why right";
+    line.append(makeChooseButton(payment, "Choose"));
+    cell.append(line);
+    return cell;
+  }
   if (payment.problem === "not sure") {
     const reason = reasons[payment.why] || payment.why.charAt(0).toUpperCase() + payment.why.slice(1);
     const cell = makeCell("result", "");
@@ -343,7 +352,7 @@ function showShop() {
   document.getElementById("person-part").hidden = forPerson.length === 0;
   document.getElementById("person").replaceChildren(makeTable(forPerson, "", "Why"));
   document.getElementById("waiting-part").hidden = waiting.length === 0;
-  document.getElementById("waiting").replaceChildren(makeTable(waiting, "", ""));
+  document.getElementById("waiting").replaceChildren(makeTable(waiting, "", matched.length > 0 ? " " : ""));
   document.getElementById("matched").replaceChildren(makeTable(matched, "Nothing is matched yet.", "Result"));
 
   // one main button, it always shows next thing to do
