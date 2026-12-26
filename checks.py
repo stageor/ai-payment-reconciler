@@ -85,3 +85,15 @@ def check_answer(order_numbers, problem, payment, orders, paid_orders):
                 return "order " + str(order_number) + " fits too"
 
     return ""
+
+
+# ai can find right order and still say not sure. facts can clear this up:
+# whole name of customer is in payment, and all other checks are fine
+def is_clear_match(order_numbers, payment, orders, paid_orders):
+    if len(order_numbers) != 1 or order_numbers[0] not in orders:
+        return False
+    payment_words = get_words(payment["payer"] + " " + payment["note"])
+    for word in get_words(orders[order_numbers[0]]["customer"]):
+        if word not in payment_words:
+            return False
+    return check_answer(order_numbers, "none", payment, orders, paid_orders) == ""

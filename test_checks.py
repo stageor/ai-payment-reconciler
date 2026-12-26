@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from ask_ai import read_answer
-from checks import check_answer
+from checks import check_answer, is_clear_match
 
 # small made-up shop, tests do not need ai or database
 orders = {
@@ -97,3 +97,18 @@ def test_broken_answer_is_not_used():
     payment = make_payment("Noor Haddad", "37.98", "calculator")
     order_numbers, problem = read_answer("wait, let me look again")
     assert check_answer(order_numbers, problem, payment, orders, []) == "answer is not complete"
+
+
+def test_too_careful_ai_is_helped():
+    payment = make_payment("D Murphy", "6.50", "for Grace")
+    assert is_clear_match([5], payment, orders, [])
+
+
+def test_first_name_alone_stays_not_sure():
+    payment = make_payment("Diego", "135.00", "backpack")
+    assert not is_clear_match([4], payment, orders, [])
+
+
+def test_wrong_money_or_paid_order_stays_not_sure():
+    assert not is_clear_match([5], make_payment("Grace Murphy", "6.00", "notebook"), orders, [])
+    assert not is_clear_match([5], make_payment("Grace Murphy", "6.50", "notebook"), orders, [5])

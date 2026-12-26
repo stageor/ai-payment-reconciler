@@ -10,12 +10,20 @@ def get_words(text):
 # amount is one whole word, so 35.00 only fits 35.00
 def get_order_words(order):
     text = str(order["order_number"]) + " " + order["customer"] + " " + order["item"]
-    return set(get_words(text) + ["euro" + str(order["amount"])])
+    words = get_words(text) + ["euro" + str(order["amount"])]
+    for name in get_words(order["customer"]):
+        words.append("starts with " + name[0])
+    return set(words)
 
 
 def get_payment_words(payment):
     text = payment["payer"] + " " + payment["note"]
-    return set(get_words(text) + ["euro" + str(payment["amount"])])
+    words = get_words(text) + ["euro" + str(payment["amount"])]
+    # "Lena F" can be Lena Fischer, so one letter is clue too
+    for name in get_words(payment["payer"]):
+        if len(name) == 1:
+            words.append("starts with " + name)
+    return set(words)
 
 
 # remembers which orders have each word, so search does not read all orders every time
@@ -42,3 +50,22 @@ def find_orders(payment, word_list, order_count, how_many, meant_item=""):
     # most points first. if points are same, newer order is first
     best_first = sorted(points, key=lambda order_number: (-points[order_number], -order_number))
     return best_first[:how_many]
+
+
+# finds other payments of same person, like second half of one order
+def find_other_payments(payment, waiting_payments):
+    names = []
+    for word in get_words(payment["payer"]):
+        if len(word) > 1:
+            names.append(word)
+
+    other_payments = []
+    for other in waiting_payments:
+        if other["payment_number"] == payment["payment_number"]:
+            continue
+        other_words = get_words(other["payer"] + " " + other["note"])
+        for name in names:
+            if name in other_words:
+                other_payments.append(other)
+                break
+    return other_payments

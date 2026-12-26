@@ -1,4 +1,4 @@
-from find_orders import find_orders, make_word_list
+from find_orders import find_orders, find_other_payments, make_word_list
 
 orders = [
     {"order_number": 1, "customer": "Tom Keane", "item": "chess set", "amount": "22.50"},
@@ -22,3 +22,15 @@ def test_rare_name_wins_over_common_item():
 def test_unknown_words_find_nothing():
     payment = {"payer": "Peter Lang", "amount": "32.00", "note": "gym december"}
     assert find_orders(payment, word_list, 4, 5) == []
+
+
+def test_first_letter_of_name_helps():
+    payment = {"payer": "Tom B", "amount": "10.00", "note": "half"}
+    assert find_orders(payment, word_list, 4, 1) == [2]
+
+
+def test_other_half_is_found_but_not_payment_itself():
+    first_half = {"payment_number": "P1", "payer": "Noor Haddad", "note": "half for 1034"}
+    second_half = {"payment_number": "P2", "payer": "Noor H", "note": "rest of hoodie"}
+    stranger = {"payment_number": "P3", "payer": "Peter Lang", "note": "gym"}
+    assert find_other_payments(first_half, [first_half, second_half, stranger]) == [second_half]

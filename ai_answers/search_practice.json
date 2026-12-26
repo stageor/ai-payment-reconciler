@@ -1,0 +1,555 @@
+[
+  {
+    "payment_number": "P01",
+    "payer": "Noor Haddad",
+    "amount": "17.50",
+    "note": "half for 1034",
+    "shown_orders": [
+      1034,
+      1037,
+      1016
+    ],
+    "orders": [
+      1034
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the first half of the payment for order 1034.\norders: 1034\nproblem: part payment",
+    "seconds": 16.6,
+    "question_length": 1220
+  },
+  {
+    "payment_number": "P03",
+    "payer": "M Farouk",
+    "amount": "35.00",
+    "note": "for Omar",
+    "shown_orders": [
+      1024,
+      1001,
+      1040,
+      1034,
+      1020,
+      1038,
+      1032,
+      1031,
+      1028,
+      1026,
+      1025,
+      1018,
+      1014,
+      1008
+    ],
+    "orders": [
+      1024
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the customer Omar Farouk, the amount 35.00 euro, and the item hoodie for order 1024.\norders: 1024\nproblem: none",
+    "seconds": 24.7,
+    "question_length": 1620
+  },
+  {
+    "payment_number": "P05",
+    "payer": "Noor H",
+    "amount": "17.50",
+    "note": "rest of hoodie",
+    "shown_orders": [
+      1034,
+      1037,
+      1016,
+      1040,
+      1024,
+      1020,
+      1002,
+      1001
+    ],
+    "orders": [
+      1034
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 17.50 euro is the second half of the 35.00 euro hoodie for order 1034.\norders: 1034\nproblem: part payment",
+    "seconds": 22.1,
+    "question_length": 1400
+  },
+  {
+    "payment_number": "P07",
+    "payer": "nora walsh",
+    "amount": "6.50",
+    "note": "nora notebook",
+    "shown_orders": [
+      1021,
+      1006,
+      1032,
+      1025,
+      1023,
+      1028,
+      1009
+    ],
+    "orders": [
+      1021
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payer name, amount, and note match order 1021.\norders: 1021\nproblem: none",
+    "seconds": 22.3,
+    "question_length": 1357
+  },
+  {
+    "payment_number": "P10",
+    "payer": "Ivan Petrov",
+    "amount": "29.50",
+    "note": "half for 1033",
+    "shown_orders": [
+      1033,
+      1022
+    ],
+    "orders": [
+      1033
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the customer, amount, and note for order 1033, which is being paid in two parts.\norders: 1033\nproblem: part payment",
+    "seconds": 20.3,
+    "question_length": 1179
+  },
+  {
+    "payment_number": "P13",
+    "payer": "Ivan P",
+    "amount": "29.50",
+    "note": "rest of headphones",
+    "shown_orders": [
+      1033,
+      1022,
+      1044,
+      1031,
+      1016,
+      1014,
+      1006
+    ],
+    "orders": [
+      1033
+    ],
+    "problem": "part payment",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the second half of the payment for order 1033, which was split into two parts.\norders: 1033\nproblem: part payment",
+    "seconds": 22.1,
+    "question_length": 1362
+  },
+  {
+    "payment_number": "P16",
+    "payer": "Ivan P",
+    "amount": "90.00",
+    "note": "ivan backpack",
+    "shown_orders": [
+      1022,
+      1033,
+      1044,
+      1039,
+      1026,
+      1017,
+      1008
+    ],
+    "orders": [
+      1022
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the customer name, amount, and item for order 1022.\norders: 1022\nproblem: none",
+    "seconds": 22.3,
+    "question_length": 1360
+  },
+  {
+    "payment_number": "P18",
+    "payer": "Peter Lang",
+    "amount": "32.00",
+    "note": "gym december",
+    "shown_orders": [],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "answer is not complete",
+    "ai_words": "reason: The payment matches the customer name, amount, and note exactly.\norders: gym december\nproblem: none",
+    "seconds": 18.6,
+    "question_length": 1106
+  },
+  {
+    "payment_number": "P23",
+    "payer": "kate quinn",
+    "amount": "35.00",
+    "note": "hoodie dec",
+    "shown_orders": [
+      1020,
+      1040,
+      1034,
+      1024,
+      1001,
+      1002
+    ],
+    "orders": [
+      1020
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the name, amount, and item for order 1020.\norders: 1020\nproblem: none",
+    "seconds": 17.8,
+    "question_length": 1324
+  },
+  {
+    "payment_number": "P25",
+    "payer": "Hana Sato",
+    "amount": "18.99",
+    "note": "birthday dinner",
+    "shown_orders": [],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "answer is not complete",
+    "ai_words": "reason: The payment matches the customer name, amount, and note exactly.\norders: birthday dinner\nproblem: none",
+    "seconds": 16.7,
+    "question_length": 1106
+  },
+  {
+    "payment_number": "P27",
+    "payer": "D Murphy",
+    "amount": "6.50",
+    "note": "for Grace",
+    "shown_orders": [
+      1025,
+      1038,
+      1018,
+      1014,
+      1032,
+      1023,
+      1021,
+      1040,
+      1039,
+      1015,
+      1010,
+      1002
+    ],
+    "orders": [
+      1025
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the name, amount, and date of order 1025.\norders: 1025\nproblem: none",
+    "seconds": 23.6,
+    "question_length": 1541
+  },
+  {
+    "payment_number": "P28",
+    "payer": "M Ryan",
+    "amount": "6.50",
+    "note": "for Aoife",
+    "shown_orders": [
+      1023,
+      1032,
+      1025,
+      1021,
+      1038,
+      1031,
+      1028,
+      1026,
+      1018,
+      1014,
+      1008,
+      1001
+    ],
+    "orders": [
+      1023
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the customer Aoife Ryan, the amount 6.50 euro, and the item notebook.\norders: 1023\nproblem: none",
+    "seconds": 26.4,
+    "question_length": 1542
+  },
+  {
+    "payment_number": "P30",
+    "payer": "wei chen",
+    "amount": "45.00",
+    "note": "thanks for the backpack",
+    "shown_orders": [
+      1017,
+      1026,
+      1008,
+      1039,
+      1022
+    ],
+    "orders": [
+      1017
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payer name, amount, and note match order 1017 exactly.\norders: 1017\nproblem: none",
+    "seconds": 21.3,
+    "question_length": 1287
+  },
+  {
+    "payment_number": "P31",
+    "payer": "Grace Murphy",
+    "amount": "31.50",
+    "note": "order 1038",
+    "shown_orders": [
+      1038,
+      1025,
+      1018,
+      1014
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "money does not fit",
+    "ai_words": "reason: The payment matches the name, amount, and note for order 1038.\norders: 1038\nproblem: none",
+    "seconds": 20.8,
+    "question_length": 1251
+  },
+  {
+    "payment_number": "P32",
+    "payer": "G MURPHY",
+    "amount": "8.90",
+    "note": "grace mug",
+    "shown_orders": [
+      1018,
+      1038,
+      1025,
+      1014,
+      1044,
+      1043,
+      1004
+    ],
+    "orders": [
+      1018
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment matches the name, amount, and item for order 1018.\norders: 1018\nproblem: none",
+    "seconds": 20.8,
+    "question_length": 1355
+  },
+  {
+    "payment_number": "P34",
+    "payer": "Kofi Mensah",
+    "amount": "124.50",
+    "note": "headphones and notebook",
+    "shown_orders": [
+      1031,
+      1032,
+      1033,
+      1016,
+      1014,
+      1006,
+      1028,
+      1025,
+      1023,
+      1021,
+      1009
+    ],
+    "orders": [
+      1031,
+      1032
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 124.50 euro matches the combined total of order 1031 (118.00 euro) and order 1032 (6.50 euro) for Kofi Mensah.\norders: 1031, 1032\nproblem: none",
+    "seconds": 28.3,
+    "question_length": 1509
+  },
+  {
+    "payment_number": "P35",
+    "payer": "Nair Arun",
+    "amount": "56.97",
+    "note": "calculator dec",
+    "shown_orders": [
+      1019,
+      1036,
+      1037,
+      1011,
+      1003
+    ],
+    "orders": [
+      1019
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payer name, amount, and note match order 1019 exactly.\norders: 1019\nproblem: none",
+    "seconds": 22.7,
+    "question_length": 1284
+  },
+  {
+    "payment_number": "P36",
+    "payer": "Raj Mehta",
+    "amount": "45.00",
+    "note": "order 1062",
+    "shown_orders": [
+      1026,
+      1001,
+      1017,
+      1008
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "order 1026 has same name and amount",
+    "ai_words": "reason: The order number 1062 does not exist in the shop's records.\norders: \nproblem: no order",
+    "seconds": 20.3,
+    "question_length": 1250
+  },
+  {
+    "payment_number": "P37",
+    "payer": "Sofia Rossi",
+    "amount": "68.24",
+    "note": "both orders",
+    "shown_orders": [
+      1030,
+      1029
+    ],
+    "orders": [
+      1029,
+      1030
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The payment of 68.24 euro covers the sum of both orders (38.25 + 29.99) from Sofia Rossi.\norders: 1029, 1030\nproblem: none",
+    "seconds": 21.9,
+    "question_length": 1175
+  },
+  {
+    "payment_number": "P38",
+    "payer": "Tom Brennan",
+    "amount": "12.75",
+    "note": "order 1072",
+    "shown_orders": [
+      1027,
+      1042,
+      1035,
+      1013,
+      1004,
+      1003,
+      1015,
+      1041,
+      1011
+    ],
+    "orders": [
+      1027
+    ],
+    "problem": "none",
+    "why_not_sure": "",
+    "ai_words": "reason: The order number 1072 is not in the list, but the name, amount, and item match order 1027.\norders: 1027\nproblem: none",
+    "seconds": 26.9,
+    "question_length": 1434
+  },
+  {
+    "payment_number": "P40",
+    "payer": "Maria Silva",
+    "amount": "13.00",
+    "note": "order 1082",
+    "shown_orders": [
+      1028,
+      1008,
+      1009
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "order 1028 has same name and amount",
+    "ai_words": "reason: The payment matches the customer name, amount, and note for order 1082.\norders: 1082\nproblem: no order",
+    "seconds": 28.3,
+    "question_length": 1213
+  },
+  {
+    "payment_number": "P42",
+    "payer": "Noor Haddad",
+    "amount": "32.98",
+    "note": "order 1037",
+    "shown_orders": [
+      1037,
+      1034,
+      1016
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "money does not fit",
+    "ai_words": "reason: The payment matches the customer name, amount, and order number for order 1037.\norders: 1037\nproblem: none",
+    "seconds": 23.8,
+    "question_length": 1219
+  },
+  {
+    "payment_number": "P43",
+    "payer": "Tom",
+    "amount": "22.50",
+    "note": "chess set",
+    "shown_orders": [
+      1042,
+      1041,
+      1038,
+      1035,
+      1027,
+      1013,
+      1011,
+      1004,
+      1003
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "ai is not sure",
+    "ai_words": "reason: The payment matches the name, amount, and item for order 1041, but the customer name \"Tom\" is ambiguous as it could refer to either Tom Brennan or Tom Keane.\norders: 1041\nproblem: not sure",
+    "seconds": 27.7,
+    "question_length": 1431
+  },
+  {
+    "payment_number": "P44",
+    "payer": "Asha",
+    "amount": "8.90",
+    "note": "mug",
+    "shown_orders": [
+      1044,
+      1043,
+      1018,
+      1004,
+      1012,
+      1005
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "order 1044 fits too",
+    "ai_words": "reason: The payment matches the name, amount, and item for order 1043.\norders: 1043\nproblem: none",
+    "seconds": 5.5,
+    "question_length": 1314
+  },
+  {
+    "payment_number": "P45",
+    "payer": "Anna Weber",
+    "amount": "135.00",
+    "note": "backpack",
+    "shown_orders": [
+      1039,
+      1026,
+      1022,
+      1017,
+      1008
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "name does not fit",
+    "ai_words": "reason: The payment matches the name, amount, and item of order 1039.\norders: 1039\nproblem: none",
+    "seconds": 6.1,
+    "question_length": 1285
+  },
+  {
+    "payment_number": "P46",
+    "payer": "Jonas Novak",
+    "amount": "35.00",
+    "note": "hoodie",
+    "shown_orders": [
+      1040,
+      1034,
+      1024,
+      1020,
+      1001,
+      1002
+    ],
+    "orders": [],
+    "problem": "not sure",
+    "why_not_sure": "ai is not sure",
+    "ai_words": "reason: The payment matches the name, amount, and item for order 1024, but the customer name is different.\norders: 1024\nproblem: not sure",
+    "seconds": 9.1,
+    "question_length": 1322
+  }
+]

@@ -5,13 +5,18 @@ import time
 
 from openai import APIConnectionError, OpenAI
 
-from checks import check_answer
+from checks import check_answer, is_clear_match
 from database import open_database
+from find_orders import find_orders, find_other_payments, make_word_list
+from meaning import get_meant_item, get_numbers
 
 model_name = "gemma4:12b"
 
 # questions are saved in questions folder
-best_question = "4_not_sure"
+best_question = "5_search"
+
+# ai reads only this many orders. in shop with 5000 orders right one was always in first 20
+orders_to_show = 20
 
 # inside docker compose.yaml gives other address of same ai
 ai_address = os.environ.get("AI_ADDRESS", "http://localhost:11434/v1")
@@ -20,7 +25,8 @@ ai_address = os.environ.get("AI_ADDRESS", "http://localhost:11434/v1")
 local_ai = OpenAI(base_url=ai_address, api_key="not-needed")
 
 
-def write_order_list(database):
+# gives one line of text for each order
+def write_order_lines(database):
     orders = database.execute(
         """
         select order_number, customer, item, quantity, amount, order_date,
@@ -30,19 +36,30 @@ def write_order_list(database):
         """
     ).fetchall()
 
-    order_lines = []
+    order_lines = {}
     for order_number, customer, item, quantity, amount, order_date, paid in orders:
         paid_word = "not paid yet"
         if paid:
             paid_word = "already paid"
-        order_lines.append(f"{order_number}, {customer}, {quantity} x {item}, {amount} euro, {order_date}, {paid_word}")
-    return "\n".join(order_lines)
+        order_lines[order_number] = f"{order_number}, {customer}, {quantity} x {item}, {amount} euro, {order_date}, {paid_word}"
+    return order_lines
+
+
+def write_order_list(order_lines, shown_orders):
+    if shown_orders == []:
+        return "no order fits this payment"
+    shown_lines = []
+    for order_number in sorted(shown_orders):
+        shown_lines.append(order_lines[order_number])
+    return "\n".join(shown_lines)
 
 
 def write_payment_list(payments):
+    if payments == []:
+        return "nothing"
     payment_lines = []
-    for payment_number, payer, amount, note, paid_date in payments:
-        payment_lines.append(f"{payer}, {amount} euro, {note}, {paid_date}")
+    for payment in payments:
+        payment_lines.append(f"{payment['payer']}, {payment['amount']} euro, {payment['note']}, {payment['paid_date']}")
     return "\n".join(payment_lines)
 
 
@@ -85,7 +102,7 @@ def read_orders(database):
     orders = {}
     rows = database.execute("select order_number, customer, item, amount from orders").fetchall()
     for order_number, customer, item, amount in rows:
-        orders[order_number] = {"customer": customer, "item": item, "amount": amount}
+        orders[order_number] = {"order_number": order_number, "customer": customer, "item": item, "amount": amount}
     return orders
 
 
@@ -116,9 +133,16 @@ if __name__ == "__main__":
     with open_database() as database:
         # old ai answers are removed, answers of rules stay
         database.execute("delete from results where found_by = 'ai'")
-        order_list = write_order_list(database)
+        order_lines = write_order_lines(database)
 
         orders = read_orders(database)
+        word_list = make_word_list(orders.values())
+        items = []
+        for order in orders.values():
+            if order["item"] not in items:
+                items.append(order["item"])
+        item_numbers = get_numbers(items)
+
         paid_orders = read_paid_orders(database)
 
         left_over = database.execute(
@@ -130,18 +154,27 @@ if __name__ == "__main__":
             """
         ).fetchall()
 
-        payment_list = write_payment_list(left_over)
+        waiting_payments = []
+        for payment_number, payer, amount, note, paid_date in left_over:
+            waiting_payments.append({"payment_number": payment_number, "payer": payer, "amount": amount, "note": note, "paid_date": paid_date})
 
         print("question:", question_name)
         print("ai reads", len(left_over), "payments, please wait...")
         print()
 
-        for payment_number, payer, amount, note, paid_date in left_over:
-            question = empty_question.replace("ALL_ORDERS", order_list)
-            question = question.replace("WAITING_PAYMENTS", payment_list)
+        for payment in waiting_payments:
+            payment_number = payment["payment_number"]
+            payer = payment["payer"]
+            amount = payment["amount"]
+            note = payment["note"]
+            meant_item = get_meant_item(note, items, item_numbers)
+            shown_orders = find_orders(payment, word_list, len(orders), orders_to_show, meant_item)
+
+            question = empty_question.replace("ALL_ORDERS", write_order_list(order_lines, shown_orders))
+            question = question.replace("WAITING_PAYMENTS", write_payment_list(find_other_payments(payment, waiting_payments)))
             question = question.replace("PAYER", payer)
             question = question.replace("AMOUNT", str(amount))
-            question = question.replace("PAID_DATE", str(paid_date))
+            question = question.replace("PAID_DATE", str(payment["paid_date"]))
             question = question.replace("NOTE", note)
 
             start_time = time.time()
@@ -152,7 +185,8 @@ if __name__ == "__main__":
             seconds = round(time.time() - start_time, 1)
 
             order_numbers, problem = read_answer(answer_text)
-            payment = {"payer": payer, "amount": amount, "note": note}
+            if problem == "not sure" and is_clear_match(order_numbers, payment, orders, paid_orders):
+                problem = "none"
             why_not_sure = check_answer(order_numbers, problem, payment, orders, paid_orders)
             if why_not_sure != "":
                 order_numbers = []
@@ -175,6 +209,7 @@ if __name__ == "__main__":
                     "payer": payer,
                     "amount": str(amount),
                     "note": note,
+                    "shown_orders": shown_orders,
                     "orders": order_numbers,
                     "problem": problem,
                     "why_not_sure": why_not_sure,
