@@ -30,9 +30,10 @@ def make_word_list(orders):
 
 
 # rare word says more than common word: "brennan" is better clue than "mug"
-def find_orders(payment, word_list, order_count, how_many):
+# meant_item comes from meaning.py, when customer used other word for item
+def find_orders(payment, word_list, order_count, how_many, meant_item=""):
     points = {}
-    for word in get_payment_words(payment):
+    for word in get_payment_words(payment) | set(get_words(meant_item)):
         if word in word_list:
             word_points = math.log(order_count / len(word_list[word]))
             for order_number in word_list[word]:
