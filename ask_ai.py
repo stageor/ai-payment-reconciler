@@ -3,7 +3,7 @@ import os
 import sys
 import time
 
-from openai import APIConnectionError, OpenAI
+from openai import APIConnectionError, APIStatusError, OpenAI
 
 from checks import check_answer, is_clear_match
 from database import open_database
@@ -25,8 +25,15 @@ orders_to_show = 20
 # inside docker compose.yaml gives other address of same ai
 ai_address = os.environ.get("AI_ADDRESS", "http://localhost:11434/v1")
 
-# ai on this laptop needs no real key
-local_ai = OpenAI(base_url=ai_address, api_key=os.environ.get("AI_KEY", "not-needed"))
+# ai on this laptop needs no real key, online ai does
+ai_key = os.environ.get("AI_KEY", "not-needed")
+ai_is_online = ai_key != "not-needed"
+ai = OpenAI(base_url=ai_address, api_key=ai_key)
+
+# only model on this laptop knows this setting. it turns off long thinking
+extra_settings = {"reasoning_effort": "none"}
+if ai_is_online:
+    extra_settings = {}
 
 
 # gives one line of text for each order
@@ -68,14 +75,14 @@ def write_payment_list(payments):
 
 
 def ask_ai(question):
-    answer = local_ai.chat.completions.create(
+    answer = ai.chat.completions.create(
         model=model_name,
-        reasoning_effort="none",
         # zero means same question should get same answer each time
         temperature=0,
         # stops answer that never ends, normal answer is much shorter
         max_tokens=400,
         messages=[{"role": "user", "content": question}],
+        **extra_settings,
     )
     answer_text = answer.choices[0].message.content
     if answer_text is None:
@@ -217,6 +224,10 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         answers_name = sys.argv[1]
 
+    # online ai allows only some words each minute. program waits and tries again
+    if ai_is_online:
+        ai = ai.with_options(max_retries=10)
+
     os.makedirs("ai_answers", exist_ok=True)
     saved_answers = []
 
@@ -226,6 +237,7 @@ if __name__ == "__main__":
         shop = prepare_shop(database)
 
         print("orders in shop:", len(shop["orders"]), "  question:", shop["question_name"])
+        print("model:", model_name)
         print("ai reads", len(shop["left_over"]), "payments, please wait...")
         print()
 
@@ -233,7 +245,11 @@ if __name__ == "__main__":
             try:
                 answer = answer_payment(database, shop, payment)
             except APIConnectionError:
+                if ai_is_online:
+                    sys.exit("online ai does not answer. check AI_ADDRESS and internet.")
                 sys.exit("ai is not running. open ollama app and start again.")
+            except APIStatusError as error:
+                sys.exit(f"ai said no, error {error.status_code}: {error.message}")
 
             saved_answers.append(answer)
             with open("ai_answers/" + answers_name + ".json", "w") as answers_file:
