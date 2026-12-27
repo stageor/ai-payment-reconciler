@@ -145,3 +145,13 @@
 - danger 4: worker is only slow, not dead, and saves too late. each time payment is taken it gets new secret word, and old word does not work any more
 - if ai is busy, payment waits 2, 4, 8, 16 seconds. after 5 tries person must decide
 - also: ai still gets exactly same questions. i compared all of exam, before and after
+
+## 20. i kill my own workers
+
+- why: i said that nothing is lost if worker dies. somebody can ask how i know it
+- crash test: 300 payments, 5 workers, and each second one of them is killed without warning
+- pretend ai gives answers, so test is fast and costs nothing
+- test must be able to fail. i removed rule that takes payments back from dead workers, and test found 33 lost payments
+- what crash test can not see: two workers save in same shop at same moment. i removed that lock and crash test was still green, because dangerous moment is only some milliseconds. small test in test_jobs.py makes both workers wait for each other, and that one finds it
+- lesson: big test with luck does not replace small test that makes exact bad moment
+- also: tests have own database now. before, running app could take payments of tests

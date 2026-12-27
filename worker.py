@@ -17,7 +17,7 @@ daily_limit = int(os.environ.get("AI_DAILY_LIMIT", "0"))
 
 # ai must answer in this time. worker keeps job longer than that, so nobody takes job that is still running
 seconds_for_answer = int(os.environ.get("SECONDS_FOR_ANSWER", "90"))
-seconds_for_job = seconds_for_answer + 30
+seconds_for_job = seconds_for_answer + int(os.environ.get("SPARE_SECONDS", "30"))
 
 limit_reached = "The AI has answered enough questions for today. You can still choose the orders yourself."
 
