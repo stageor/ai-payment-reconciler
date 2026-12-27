@@ -29,5 +29,7 @@ create table results (
     problem text not null,
     found_by text not null,
     -- only for not sure: says why person must look at it
-    why text
+    why text,
+    -- database itself refuses same answer two times, even if program has mistake
+    unique nulls not distinct (payment_number, order_number)
 );

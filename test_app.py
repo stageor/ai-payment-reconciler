@@ -16,9 +16,12 @@ except OperationalError:
         raise
     pytest.skip("database is not running", allow_module_level=True)
 
-import app as app_file
 import ask_ai
+import worker as worker_file
 from app import app
+from jobs import add_jobs
+from visitors import open_shop
+from worker import Worker
 
 browser = TestClient(app)
 
@@ -70,6 +73,19 @@ def use_prepared_answer(monkeypatch, answer_text):
     monkeypatch.setattr(ask_ai, "ask_ai", lambda question: (answer_text, 100))
 
 
+# puts only this payment in list, and one worker does it. real page puts all of them in list
+def ask_about(visitor, payment_number):
+    visitor.get("/shop")
+    name = visitor.cookies["visitor"]
+    with open_shop(name) as database:
+        add_jobs(database, name)
+        database.execute("delete from public.jobs where visitor <> %s or payment_number <> %s", (name, payment_number))
+    worker = Worker()
+    result = worker.work_once()
+    worker.database.close()
+    return result, visitor.get("/shop").json()
+
+
 def find_payment(shop, payment_number):
     for payment in shop["payments"]:
         if payment["payment_number"] == payment_number:
@@ -80,7 +96,8 @@ def test_answer_of_ai_is_saved(monkeypatch):
     browser.post("/start-again")
     browser.post("/match")
     use_prepared_answer(monkeypatch, "reason: same name\norders: 1024\nproblem: none")
-    shop = browser.post("/ask-ai/P03").json()
+    result, shop = ask_about(browser, "P03")
+    assert result == "done"
     assert find_payment(shop, "P03")["orders"] == [1024]
     assert count_waiting(shop) == 25
 
@@ -89,7 +106,7 @@ def test_wrong_answer_of_ai_goes_to_person(monkeypatch):
     browser.post("/start-again")
     browser.post("/match")
     use_prepared_answer(monkeypatch, "reason: same amount\norders: 1039\nproblem: none")
-    payment = find_payment(browser.post("/ask-ai/P45").json(), "P45")
+    payment = find_payment(ask_about(browser, "P45")[1], "P45")
     assert payment["orders"] == []
     assert payment["problem"] == "not sure"
     assert payment["why"] == "name does not fit"
@@ -98,7 +115,7 @@ def test_wrong_answer_of_ai_goes_to_person(monkeypatch):
 def test_ai_is_not_asked_about_easy_payment():
     browser.post("/start-again")
     browser.post("/match")
-    assert browser.post("/ask-ai/P02").status_code == 404
+    assert ask_about(browser, "P02")[0] is None
 
 
 # makes one payment not sure, then person can decide
@@ -106,7 +123,7 @@ def make_not_sure(monkeypatch, payment_number):
     browser.post("/start-again")
     browser.post("/match")
     use_prepared_answer(monkeypatch, "reason: two orders fit\norders:\nproblem: not sure")
-    browser.post("/ask-ai/" + payment_number)
+    ask_about(browser, payment_number)
 
 
 def test_person_sees_best_orders_first(monkeypatch):
@@ -127,7 +144,9 @@ def test_choice_of_person_is_saved_and_can_be_changed(monkeypatch):
     payment = find_payment(browser.post("/choose/P43", json={"orders": [1041]}).json(), "P43")
     assert payment["orders"] == [1041]
     # ai can not change it later
-    assert browser.post("/ask-ai/P43").status_code == 409
+    result, shop = ask_about(browser, "P43")
+    assert result is None
+    assert find_payment(shop, "P43")["orders"] == [1041]
 
 
 def test_program_names_problem_for_person(monkeypatch):
@@ -158,7 +177,7 @@ def test_order_paid_in_two_halves_is_paid(monkeypatch):
     make_not_sure(monkeypatch, "P42")
     use_prepared_answer(monkeypatch, "reason: half\norders: 1034\nproblem: part payment")
     for payment_number, is_paid in [["P01", False], ["P05", True]]:
-        browser.post("/ask-ai/" + payment_number)
+        ask_about(browser, payment_number)
         for order in browser.get("/possible-orders/P42").json():
             if order["order_number"] == 1034:
                 assert order["paid"] == is_paid
@@ -199,13 +218,15 @@ def test_ai_stops_at_limit_but_person_can_go_on(monkeypatch):
     new_browser = TestClient(app)
     new_browser.post("/match")
     use_prepared_answer(monkeypatch, "reason: same name\norders: 1024\nproblem: none")
-    monkeypatch.setattr(app_file, "visitor_limit", 1)
-    assert new_browser.post("/ask-ai/P03").status_code == 200
-    assert new_browser.post("/ask-ai/P01").status_code == 429
+    monkeypatch.setattr(worker_file, "visitor_limit", 1)
+    assert ask_about(new_browser, "P03")[0] == "done"
+    result, shop = ask_about(new_browser, "P01")
+    assert result == "limit"
+    assert "enough questions" in shop["jobs"]["problem"]
     # start again does not give new questions
     new_browser.post("/start-again")
     new_browser.post("/match")
-    assert new_browser.post("/ask-ai/P01").status_code == 429
+    assert ask_about(new_browser, "P01")[0] == "limit"
     shop = new_browser.post("/choose/P01", json={"orders": [1034], "more_will_come": True}).json()
     assert find_payment(shop, "P01")["problem"] == "part payment"
 
@@ -214,9 +235,9 @@ def test_daily_limit_counts_all_visitors(monkeypatch):
     use_prepared_answer(monkeypatch, "reason: same name\norders: 1024\nproblem: none")
     with open_database() as database:
         asked = database.execute("select coalesce(sum(questions), 0) from ai_questions where day = current_date").fetchone()[0]
-    monkeypatch.setattr(app_file, "daily_limit", asked + 1)
-    assert TestClient(app).post("/ask-ai/P03").status_code == 200
-    assert TestClient(app).post("/ask-ai/P03").status_code == 429
+    monkeypatch.setattr(worker_file, "daily_limit", asked + 1)
+    assert ask_about(TestClient(app), "P03")[0] == "done"
+    assert ask_about(TestClient(app), "P03")[0] == "limit"
 
 
 # visitor of online app can not open ollama, so message must be different
@@ -226,9 +247,11 @@ def test_online_ai_is_busy(monkeypatch):
         raise RateLimitError("too many words", response=httpx.Response(429, request=request), body=None)
 
     monkeypatch.setattr(ask_ai, "ask_ai", broken_ai)
-    monkeypatch.setattr(app_file, "ai_is_online", True)
+    monkeypatch.setattr(ask_ai, "ai_is_online", True)
     visitor = TestClient(app)
     visitor.post("/match")
-    answer = visitor.post("/ask-ai/P01")
-    assert answer.status_code == 503
-    assert "busy" in answer.json()["detail"]
+    result, shop = ask_about(visitor, "P01")
+    # payment is not lost, it is tried again later
+    assert result == "waiting"
+    assert shop["jobs"]["open"] == 1
+    assert "busy" in shop["jobs"]["problem"]

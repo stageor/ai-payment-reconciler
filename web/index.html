@@ -402,23 +402,37 @@ async function matchEasyPayments() {
   showShop();
 }
 
-async function askAi() {
+// server does the work, page only looks every second. so page can be closed and opened again
+async function followAi() {
   aiWorks = true;
   openPayment = null;
-  stopWanted = false;
   let allWell = true;
-  while (allWell && !stopWanted) {
-    const payment = shop.payments.find(payment => payment.problem === null);
-    if (!payment) break;
+  while (allWell && shop.jobs.open > 0) {
     showShop();
-    document.getElementById(payment.payment_number).className = "asked";
-    say("The AI reads the payment from " + payment.payer + ".");
-    allWell = await ask("/ask-ai/" + encodeURIComponent(payment.payment_number), "POST");
+    const names = [];
+    for (const payment of shop.payments) {
+      if (!shop.jobs.working.includes(payment.payment_number)) continue;
+      const row = document.getElementById(payment.payment_number);
+      if (row) row.className = "asked";
+      names.push(payment.payer);
+    }
+    if (shop.jobs.problem) say(shop.jobs.problem + " Trying again.", true);
+    else if (names.length > 0) say("The AI reads " + (names.length === 1 ? "the payment" : "the payments") + " from " + names.join(" and ") + ". You can close this page, the work goes on.");
+    else say("The payments wait for the AI. You can close this page, the work goes on.");
+    await new Promise(ready => setTimeout(ready, 1000));
+    allWell = await ask("/shop", "GET");
   }
-  if (allWell) say(stopWanted ? "Stopped. All answers until now are saved." : "The AI has read all payments.");
+  if (allWell && shop.jobs.failed > 0) say(shop.jobs.problem, true);
+  else if (allWell) say(stopWanted ? "Stopped. All answers until now are saved." : "The AI has read all payments.");
   aiWorks = false;
   stopWanted = false;
   showShop();
+}
+
+async function askAi() {
+  stopWanted = false;
+  if (await ask("/ask-ai", "POST")) await followAi();
+  else showShop();
 }
 
 nextButton.addEventListener("click", () => {
@@ -426,6 +440,7 @@ nextButton.addEventListener("click", () => {
     stopWanted = true;
     nextButton.textContent = "Stopping";
     nextButton.disabled = true;
+    ask("/stop", "POST");
   } else if (nextButton.textContent === "Ask the AI") askAi();
   else matchEasyPayments();
 });
@@ -443,6 +458,8 @@ ask("/shop", "GET").then(allWell => {
   }
   say("The shop has " + shop.order_count + " orders.");
   showShop();
+  // work from last visit is still running
+  if (shop.jobs.open > 0) followAi();
 });
 </script>
 </body>

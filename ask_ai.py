@@ -163,20 +163,13 @@ def prepare_shop(database):
     return shop
 
 
-# asks ai about one payment, checks answer and saves it in database
-def answer_payment(database, shop, payment):
-    orders = shop["orders"]
-    # old answer of ai is removed, so payment can be asked again
-    database.execute(
-        "delete from results where payment_number = %s and found_by = 'ai'", (payment["payment_number"],)
-    )
-    paid_orders = read_paid_orders(database)
-
-    shown_orders = list(orders)
+# asks ai about one payment. this takes seconds and changes nothing in database
+def ask_about_payment(shop, payment):
+    shown_orders = list(shop["orders"])
     other_payments = shop["left_over"]
     if shop["use_search"]:
         meant_item = get_meant_item(payment["note"], shop["items"], shop["item_numbers"])
-        shown_orders = find_orders(payment, shop["word_list"], len(orders), orders_to_show, meant_item)
+        shown_orders = find_orders(payment, shop["word_list"], len(shop["orders"]), orders_to_show, meant_item)
         other_payments = find_other_payments(payment, shop["left_over"])
 
     question = shop["empty_question"].replace("ALL_ORDERS", write_order_list(shop["order_lines"], shown_orders))
@@ -189,8 +182,19 @@ def answer_payment(database, shop, payment):
     start_time = time.time()
     answer_text, question_length = ask_ai(question)
     seconds = round(time.time() - start_time, 1)
+    return {"shown_orders": shown_orders, "ai_words": answer_text, "seconds": seconds, "question_length": question_length}
 
-    order_numbers, problem = read_answer(answer_text)
+
+# checks answer of ai and saves it. this is fast, and paid orders are read here, so they are fresh
+def check_and_save(database, shop, payment, ai_words):
+    # old answer of ai is removed, so payment can be asked again
+    database.execute(
+        "delete from results where payment_number = %s and found_by = 'ai'", (payment["payment_number"],)
+    )
+    orders = shop["orders"]
+    paid_orders = read_paid_orders(database)
+
+    order_numbers, problem = read_answer(ai_words)
     if shop["use_search"] and problem == "not sure" and is_clear_match(order_numbers, payment, orders, paid_orders):
         problem = "none"
     why_not_sure = check_answer(order_numbers, problem, payment, orders, paid_orders)
@@ -204,6 +208,13 @@ def answer_payment(database, shop, payment):
             "insert into results (payment_number, order_number, problem, found_by, why) values (%s, %s, %s, 'ai', %s)",
             (payment["payment_number"], order_number, problem, why_not_sure),
         )
+    return order_numbers, problem, why_not_sure
+
+
+# one payment from start to end, for running all payments one after other
+def answer_payment(database, shop, payment):
+    answer = ask_about_payment(shop, payment)
+    order_numbers, problem, why_not_sure = check_and_save(database, shop, payment, answer["ai_words"])
     # saved after each answer, so nothing is lost if program stops
     database.commit()
 
@@ -212,13 +223,13 @@ def answer_payment(database, shop, payment):
         "payer": payment["payer"],
         "amount": str(payment["amount"]),
         "note": payment["note"],
-        "shown_orders": shown_orders,
+        "shown_orders": answer["shown_orders"],
         "orders": order_numbers,
         "problem": problem,
         "why_not_sure": why_not_sure,
-        "ai_words": answer_text,
-        "seconds": seconds,
-        "question_length": question_length,
+        "ai_words": answer["ai_words"],
+        "seconds": answer["seconds"],
+        "question_length": answer["question_length"],
     }
 
 

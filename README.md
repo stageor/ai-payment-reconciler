@@ -115,7 +115,13 @@ python3 -m venv .venv
 
 Then open http://127.0.0.1:8000. First match the easy payments, then ask the AI, then decide about the rest.
 
-`app.py` is the server, made with FastAPI. `web/index.html` is the page. The page sends one payment at a time, so you see each answer when it is ready, and you can stop at any time.
+`app.py` is the server, made with FastAPI. `web/index.html` is the page. When you press the button, all payments go into a list in the database (`jobs.py`). Workers (`worker.py`) take them from the list, ask the AI and save the answers. The page only looks every second, so you can close it and the work goes on.
+
+The app starts two workers itself. More workers can run as their own program:
+
+```
+.venv/bin/python worker.py 5
+```
 
 `visitors.py` gives each visitor an own shop, so two people can use the app together and never see each other's payments. Each shop is a separate schema in the same database.
 
@@ -131,6 +137,8 @@ These settings are for running it online. Without them the app uses the AI on yo
 | `DATABASE_PASSWORD` | Password of the database, turns on encryption too |
 | `AI_VISITOR_LIMIT` | Most questions for one visitor in a day |
 | `AI_DAILY_LIMIT` | Most questions for all visitors in a day |
+| `WORKERS_IN_APP` | How many workers the app starts itself, normally 2 |
+| `SECONDS_FOR_ANSWER` | How long a worker waits for the AI, normally 90 |
 
 ## How it runs online
 

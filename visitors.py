@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from psycopg import sql
 
 from database import open_database
+from jobs import make_job_table, remove_jobs
 from load_data import fill_shop
 
 data_name = "practice"
@@ -34,6 +35,7 @@ def make_visitor_tables():
             )
             """
         )
+        make_job_table(database)
 
 
 # cookie comes from browser, so it can be anything. only name that i could have made is accepted
@@ -60,6 +62,7 @@ def remove_old_shops(database):
         (hours_to_keep, most_shops),
     ).fetchall()
     for (visitor,) in old_visitors:
+        remove_jobs(database, visitor)
         database.execute(sql.SQL("drop schema if exists {} cascade").format(sql.Identifier("shop_" + visitor)))
 
 

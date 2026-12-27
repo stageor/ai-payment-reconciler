@@ -133,3 +133,15 @@
 - what broke: app did not start. image has own start line "sh start.sh", and azure put it after my command. i gave program and its words separately, then it worked
 - i found it in log of app. page said only "replicas are not ready", and that does not help
 - first run online: all 46 practice payments were right. it is one run on practice data, so exam numbers stay the honest ones
+
+## 19. list of jobs and workers
+
+- problem: page asked ai for one payment after other. if somebody closed page, work stopped. big shop would need many hours with open page
+- how i fixed it: button puts all payments in list in database, and workers take them from there. page only looks
+- i use postgres for list, not extra program like redis. shop is small, and answer and end of job can be saved together, so there is never one without other
+- danger 1: two workers take same payment. "for update skip locked" stops this. i removed it for test, and 8 workers did 31 jobs in place of 26
+- danger 2: two workers give same order to two payments. now only one worker can save in one shop at same time, and it reads paid orders again just before saving
+- danger 3: worker dies. it has payment only for 120 seconds, then other worker can take it
+- danger 4: worker is only slow, not dead, and saves too late. each time payment is taken it gets new secret word, and old word does not work any more
+- if ai is busy, payment waits 2, 4, 8, 16 seconds. after 5 tries person must decide
+- also: ai still gets exactly same questions. i compared all of exam, before and after
