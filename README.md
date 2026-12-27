@@ -182,6 +182,8 @@ These settings are for running it online. Without them the app uses the AI on yo
 
 ## How it runs online
 
+The online demo still runs the version without the list of jobs and the workers. There, the page must stay open while the AI works.
+
 | Part | Where |
 |---|---|
 | App | Azure Container Apps |
