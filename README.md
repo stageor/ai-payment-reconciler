@@ -76,6 +76,46 @@ This is one run on practice data, which I also used to build the search. So it s
 
 The program always counts the money again, because the AI once invented a payment of 5 euro to make the numbers fit.
 
+## When something breaks
+
+**[See the design with a picture and the reason for each choice](https://stageor.github.io/ai-payment-reconciler/design.html)**
+
+```mermaid
+flowchart LR
+    A[Browser] -->|puts payments in list| B[App]
+    B --> C[(Database with list)]
+    C -->|gives one payment| D[Workers]
+    D -->|asks| E[AI]
+    D -->|checks and saves answer| C
+```
+
+The list of payments is in the database. If a worker dies, another one gets its payment after 120 seconds.
+
+I tested this with 300 payments and a pretend AI. Every second one of 5 workers was killed without warning:
+
+| Crash test | |
+|---|---|
+| Workers killed | 46 |
+| **Payments lost** | **0** |
+| **Answers saved two times** | **0** |
+| Questions asked again | 35 |
+
+The pretend AI needs half a second for each payment. A real AI is slower and has a limit for each minute, so this shows only that the list is not the slow part:
+
+| Workers | Seconds | Payments in one minute |
+|---|---|---|
+| 1 | 154.9 | 116 |
+| 5 | 31.1 | 578 |
+| 10 | 15.5 | 1,164 |
+| 20 | 7.5 | 2,391 |
+
+Run both tests:
+
+```
+.venv/bin/python heavy_tests.py crash
+.venv/bin/python heavy_tests.py speed
+```
+
 ## What it can not do
 
 - All data is made up, by the same person who built the tool. Real bank data will be messier.

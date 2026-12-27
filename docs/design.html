@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the AI Payment Reconciler</title>
+<meta name="description" content="The system design of the AI Payment Reconciler: its parts, the reasons behind them, and what happens when a worker dies.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d0f'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23f3f4f6' text-anchor='middle'%3ESG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #14181c; --soft: #5b636b; --rule: #e3e7ea; --mist: #f4f6f7;
+  --broke: #9a3f1b; --broke-soft: #fbeee7;
+  --show: "Spectral", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --edge: 2rem;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: #fff; font: 400 17px/1.6 var(--sans); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { max-width: 84rem; margin: 0 auto; padding: 0 var(--edge); }
+
+.top { border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1.05rem; padding-bottom: 1.05rem; }
+.top a { text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.brand { font: 300 19px/1.3 var(--show); letter-spacing: -0.01em; }
+.top nav { font-size: 15px; }
+
+.intro { padding-top: 3.4rem; padding-bottom: 3rem; }
+h1 { font: 300 clamp(32px, 4.3vw, 60px)/1.08 var(--show); letter-spacing: -0.03em; margin: 0 0 1.2rem; }
+h1 span { display: block; }
+.intro p { margin: 0; max-width: 46rem; text-wrap: pretty; }
+
+h2 { font: 300 27px/1.2 var(--show); letter-spacing: -0.015em; margin: 0 0 1rem; }
+section { border-top: 1px solid var(--rule); padding: 4rem 0 4.4rem; }
+.lead { margin: 0 0 1.8rem; max-width: 46rem; text-wrap: pretty; }
+
+/* five parts in one row, on phone one below the other */
+.parts { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1fr) 7.5rem minmax(0, 1.15fr) 7.5rem minmax(0, 1fr) 7.5rem minmax(0, 1fr); align-items: stretch; margin: 0; padding: 0; list-style: none; }
+.part { padding: 1rem 1.1rem 1.1rem; border: 1px solid #c6ccd1; border-radius: 10px; font-size: 15px; line-height: 1.5; }
+.part b { display: block; margin-bottom: 0.25rem; font: 300 21px/1.25 var(--show); }
+.part.heart { background: var(--ink); border-color: var(--ink); color: #fff; }
+.link { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding: 0 0.5rem; font-size: 13.5px; line-height: 1.35; color: var(--soft); text-align: center; }
+.link span { display: block; padding-bottom: 0.55rem; background: linear-gradient(#8b939a, #8b939a) left bottom 3px / 100% 1px no-repeat; position: relative; }
+.link span::after { content: ""; position: absolute; bottom: 0; width: 7px; height: 7px; border: solid #8b939a; border-width: 1px 1px 0 0; }
+.link .to::after { right: 1px; transform: rotate(45deg); }
+.link .back::after { left: 1px; transform: rotate(-135deg); }
+
+.way { margin: 0; padding: 0 0 0 1.4rem; max-width: 46rem; }
+.way li { padding: 0 0 0.7rem 0.4rem; }
+.way li::marker { color: var(--soft); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.85rem 1.6rem 0.85rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; font-weight: 400; }
+thead th { color: var(--soft); font-size: 15px; }
+tbody th { width: 25%; font-weight: 600; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5rem; }
+.two p { margin: 1.2rem 0 0; }
+.two tbody th { width: auto; font-weight: 400; }
+.two tr.strong > * { font-weight: 600; }
+.foot { border-top: 1px solid var(--rule); font-size: 15px; color: var(--soft); }
+.foot .wrap { padding-top: 1.6rem; padding-bottom: 2.4rem; }
+
+@media (max-width: 1100px) {
+  .parts { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+  .link { flex-direction: row; gap: 0.8rem; padding: 0.7rem 0; text-align: left; }
+  .link span { flex: 1; padding: 0 0 0 1.3rem; background: linear-gradient(#8b939a, #8b939a) 6px 0 / 1px 100% no-repeat; min-height: 2.6rem; }
+  .link .to::after { left: 3px; right: auto; bottom: 1px; transform: rotate(135deg); }
+  .link .back::after { left: 3px; bottom: auto; top: 1px; transform: rotate(-45deg); }
+  .two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  :root { --edge: 1.25rem; }
+  body { font-size: 16px; }
+  .brand { font-size: 17px; }
+  .intro { padding-top: 2.6rem; padding-bottom: 2.2rem; }
+  section { padding: 3rem 0 3.2rem; }
+  /* wide tables become blocks, so nothing must be pushed sideways */
+  .wide thead { display: none; }
+  .wide tr { display: block; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .wide th, .wide td { display: block; width: auto; padding: 0 0 0.35rem; border: 0; }
+  .wide td[data-name]::before { content: attr(data-name) ": "; color: var(--soft); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">AI Payment Reconciler</a>
+    <nav><a href="https://github.com/stageor/ai-payment-reconciler">Code on GitHub</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap intro">
+    <h1><span>What if the server dies</span> <span>in the middle of the work?</span></h1>
+    <p>The AI needs 6 to 10 seconds for one payment. A shop with 10,000 payments would keep it busy for hours, and in that time something will break. This page shows how the app is built, so that no payment gets lost.</p>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>The parts</h2>
+      <p class="lead">The list of payments lives in the database, not in the memory of a program. Everything else can stop and start again.</p>
+      <ol class="parts">
+        <li class="part"><b>Browser</b>Shows the shop. It can be closed at any time.</li>
+        <li class="link"><span class="to">puts payments in the list</span><span class="back">looks every second</span></li>
+        <li class="part"><b>App</b>FastAPI. It answers at once and never waits for the AI.</li>
+        <li class="link"><span class="to">saves the list</span><span class="back">reads results</span></li>
+        <li class="part heart"><b>Database</b>PostgreSQL. Orders, payments, results and the list of open work.</li>
+        <li class="link"><span class="to">gives one payment</span><span class="back">saves the answer</span></li>
+        <li class="part"><b>Workers</b>Python. Each one does one payment, then takes the next.</li>
+        <li class="link"><span class="to">asks one question</span><span class="back">suggests an order</span></li>
+        <li class="part"><b>AI</b>A language model. It only suggests, it can&#39;t save anything.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>The way of one payment</h2>
+      <ol class="way">
+        <li>Simple rules in SQL match the easy payments. Only the rest goes into the list.</li>
+        <li>A worker takes one payment and locks it. It gets a secret ticket and 120 seconds.</li>
+        <li>The worker asks the AI. Nothing is locked in the shop during this time.</li>
+        <li>The program checks the answer: does the order exist, is it already paid, do name and amount fit?</li>
+        <li>The answer and the end of the work are saved together. There is never one without the other.</li>
+        <li>If something doesn&#39;t fit, a person decides. The AI can never change that choice.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What can go wrong</h2>
+      <table class="wide">
+        <thead><tr><th scope="col">Danger</th><th scope="col">What stops it</th><th scope="col">What happened without it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A worker dies</th><td>After 120 seconds another worker gets its payment.</td><td data-name="Without it">33 of 300 payments were lost.</td></tr>
+          <tr><th scope="row">Two workers take the same payment</th><td>The database locks it for one worker. The others skip it.</td><td data-name="Without it">8 workers did 31 jobs instead of 26.</td></tr>
+          <tr><th scope="row">Two payments get the same order</th><td>Only one worker can save in a shop at a time, and it reads the paid orders again just before.</td><td data-name="Without it">One order was given to two payments.</td></tr>
+          <tr><th scope="row">A slow worker saves too late</th><td>Its ticket is old, so the database refuses the answer.</td><td data-name="Without it">The late answer replaced the right one.</td></tr>
+          <tr><th scope="row">The AI is busy</th><td>The payment waits 2, 4, 8 and 16 seconds. After 5 tries a person decides.</td><td data-name="Without it">Not tested.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Tested by breaking it</h2>
+      <p class="lead">Both tests ran on a MacBook Air with 300 payments. A pretend AI answered after half a second, so they are quick and cost nothing.</p>
+      <div class="two">
+        <div>
+          <table>
+            <thead><tr><th scope="col">Crash test, 5 workers</th><th scope="col" class="number">Result</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Workers killed without warning</th><td class="number">46</td></tr>
+              <tr class="strong"><th scope="row">Payments lost</th><td class="number">0</td></tr>
+              <tr class="strong"><th scope="row">Answers saved twice</th><td class="number">0</td></tr>
+              <tr><th scope="row">Questions asked again</th><td class="number">35</td></tr>
+            </tbody>
+          </table>
+          <p>The last line is the price of a crash. If a worker dies while the AI is thinking, the question must be asked again.</p>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th scope="col">Workers</th><th scope="col" class="number">Seconds</th><th scope="col" class="number">Payments in a minute</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td class="number">154.9</td><td class="number">116</td></tr>
+              <tr><th scope="row">5</th><td class="number">31.1</td><td class="number">578</td></tr>
+              <tr><th scope="row">10</th><td class="number">15.5</td><td class="number">1,164</td></tr>
+              <tr class="strong"><th scope="row">20</th><td class="number">7.5</td><td class="number">2,391</td></tr>
+            </tbody>
+          </table>
+          <p>20 workers are about 20 times faster than one, so the list is not the slow part. A real AI is slower and limits the questions per minute, so the real app is slower too.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Why this way, and not another</h2>
+      <table class="wide">
+        <thead><tr><th scope="col">Choice</th><th scope="col">Reason</th><th scope="col">What I left out</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The list is in PostgreSQL</th><td>The database is there already, and the answer and the end of the work can be saved in one step.</td><td data-name="Left out">Redis or RabbitMQ. One more program to run and to repair.</td></tr>
+          <tr><th scope="row">Rules first, AI second</th><td>Rules are free, fast and always give the same answer. They match 20 of the 46 practice payments.</td><td data-name="Left out">Sending everything to the AI.</td></tr>
+          <tr><th scope="row">The page asks every second</th><td>Simple, and it works again by itself after a lost connection.</td><td data-name="Left out">An open connection to each browser.</td></tr>
+          <tr><th scope="row">Each visitor has their own shop</th><td>Two people can never see or change each other&#39;s payments.</td><td data-name="Left out">One big table with a visitor column.</td></tr>
+          <tr><th scope="row">Two workers inside the app</th><td>One small container is enough for a demo, and it can sleep when nobody comes.</td><td data-name="Left out">Workers in their own container, which run all day.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What a big company would need</h2>
+      <ol class="way">
+        <li><b>Workers in their own containers.</b> Now they sleep together with the app. Open payments are not lost, but they wait until somebody opens the page again.</li>
+        <li><b>A fair list.</b> The oldest payment comes first, so one shop with 10,000 payments would block all small shops.</li>
+        <li><b>One shared limit for the AI.</b> Each worker waits by itself when the AI is busy. Many workers should agree on a speed.</li>
+        <li><b>An alarm.</b> Somebody must hear about it when payments fail five times or the list grows.</li>
+        <li><b>A login.</b> Now a cookie is enough, because all data is made up.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">Built by <a href="https://stageor.github.io/">Stanley George</a></div></footer>
+</body>
+</html>
