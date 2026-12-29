@@ -38,6 +38,27 @@ The app asks the AI live. It sleeps when nobody uses it, so the first visit can 
 | GitHub Actions | runs the tests and builds the image |
 | Azure Container Apps | runs the app online |
 
+## The problem in plain words
+
+When a customer pays an order by bank transfer, the shop sees only three things: a name, an amount and a short note. Somebody must decide which order this money belongs to. If everybody wrote the right order number and paid the right amount, a simple rule could do it. People do not.
+
+Here are four kinds of payments from the practice and exam data:
+
+| What the customer did | Why it is difficult | Who solves it |
+|---|---|---|
+| Right order number, right amount, right name | It is not | The rule in SQL |
+| Wrote order 1062, but the order is 1026 | Order 1062 does not exist | The AI, it looks at name, amount and item too |
+| Paid 17.50 euro with the note "rest of hoodie" | No order costs 17.50. It is the second half of an older payment | The AI, it can see the other payments |
+| Wrote only "blanket" | Two customers ordered one, and both fit | A person |
+
+A wrong match costs more than no match. If the money goes to the wrong order, one customer gets a reminder for something already paid, and the other gets goods for free. So the tool is built to say "I am not sure" instead of guessing.
+
+### Three helpers, each does what it is good at
+
+- **Rules** are fast and always give the same answer. They take the easy payments.
+- **The AI** can read messy words. It only suggests, it never decides alone and it never counts money.
+- **The checks** are normal code. They look for a reason to say no to each suggestion.
+
 ## Result
 
 The final exam has 47 new payments with new customers, new items and new kinds of problems. It was saved on GitHub before the first run, and the question and the checks were not changed after it. I ran it three times, because the AI does not always give the same answer.
@@ -53,6 +74,12 @@ The final exam has 47 new payments with new customers, new items and new kinds o
 If the shop used only the simple rules, 27 customers who already sent money would get a reminder. With this tool it is 2 or 3, and a person sees these payments first.
 
 On the practice data the tool gets 45 of 46, but I wrote the checks after seeing those mistakes. The exam is the honest number.
+
+### What these numbers mean
+
+- **The checks did not make the AI smarter. They stopped it from doing damage.** Without them the AI had 4 or 5 wrong answers in each run. With them it had 0, and the doubtful payments went to a person.
+- **Asking the AI to be careful was not enough.** I told it that a wrong match is worse than no match, and it still guessed. Once it matched a payment from Anna Weber to an order from Diego Lopez and said that the name fits. A small program catches this every time.
+- **The exam is made up, and it is small.** 47 payments are enough to compare the ways with each other. They are not enough to promise the same result for a real shop.
 
 <details>
 <summary><b>Which model runs online? I tested two</b></summary>
@@ -151,6 +178,16 @@ Run both tests:
 ```
 
 </details>
+
+## What I learned
+
+- **Never let the AI count money.** It once said that a customer had paid 5 euro before, to make the numbers fit. That payment did not exist. Since then, the program counts and the AI only reads words.
+- **When the AI is wrong, first look at what it was given.** It could not understand "rest of hoodie" because I had not shown it the other payments. With them, it got the answer.
+- **A result that is too good needs a second look.** My first search found the right order every time. The reason was a mistake in my test: when two orders had the same points, the smaller number came first, and all right orders had small numbers.
+- **More technology is not always better.** Search made the small shop worse, and the much bigger Llama model got fewer payments right than the small one on my laptop. I measured both before I decided.
+- **A test must be able to fail.** I removed the rule that takes work back from dead workers, and the crash test found 33 lost payments. Only then did I trust its 0.
+
+The full story, with every step, is in [notes.md](notes.md).
 
 ## What it can not do
 
