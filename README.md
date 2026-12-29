@@ -126,6 +126,15 @@ This is one run on practice data, which I also used to build the search. So it s
 
 ## How it works
 
+Follow one payment. Nolan paid 38.80 euro and wrote only the word "blanket".
+
+- **The rules look first.** There is no order number in the note, so they can not match it and pass it on.
+- **The AI reads it.** It finds an order for a blanket, number 2045, and suggests it. It sounds sure.
+- **The checks try to break the suggestion.** Order 2045 exists and fits. But order 2046 fits just as well. So nobody can know which one Nolan meant.
+- **The answer becomes "not sure".** The payment goes to a person, together with the most likely orders. The person can ask Nolan, and no money is in the wrong place.
+
+These are the same steps in the code:
+
 1. `rules.sql` matches a payment when the order number, the amount and the name are all the same.
 2. In a shop with more than 50 orders, `find_orders.py` picks up to 20 possible orders for each payment. Orders get points for each word they share with the payment, and a rare word gives more points. One letter counts too, so "Lena F" can find Lena Fischer. If the customer used another word for the item, `meaning.py` finds the closest item with a small AI model, so "knapsack" finds a backpack.
 3. `ask_ai.py` sends the other payments to the AI, one by one. The AI suggests an order and says what the problem is.
@@ -179,6 +188,14 @@ Run both tests:
 
 </details>
 
+## Where this could be used
+
+- **Online shops that take bank transfers.** This is the case that the project is built for.
+- **Clubs, schools and landlords.** They also wait for many small payments, and people forget to write what the payment is for.
+- **An accounts team at the end of the month.** The easy payments are already done, so people can spend their time on the few that need a phone call.
+
+In each case the important number is not how many payments the tool matches. It is how many it matches wrongly, because those are the ones that nobody looks at again.
+
 ## What I learned
 
 - **Never let the AI count money.** It once said that a customer had paid 5 euro before, to make the numbers fit. That payment did not exist. Since then, the program counts and the AI only reads words.
@@ -196,6 +213,13 @@ The full story, with every step, is in [notes.md](notes.md).
 - The app has no login. Each browser gets its own shop, and it is removed after a day.
 - It needs about 6 to 10 seconds for each payment that the rules can not match.
 - It does not see that an order was paid twice if the second payment has no order number. It says "not sure" there.
+
+## What I would build next
+
+- Put the version with the list of jobs and the workers online. The online demo still runs the older one.
+- See that an order was paid twice, also when the second payment has no order number.
+- Add a login, so that a real shop could use it.
+- Test it with messy payments that somebody else wrote. So far, I made all of them.
 
 ## Run it
 
