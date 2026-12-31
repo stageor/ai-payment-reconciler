@@ -27,7 +27,7 @@ The app asks the AI live. It sleeps when nobody uses it, so the first visit can 
 | **Final exam, 47 new payments, three runs** | 43, 44 and 43 right, **0 wrong**, the rest goes to a person |
 | **Same exam with the model of the online app** | 44, 44 and 44 right, 2, 2 and 1 wrong, no money went to a wrong order |
 | **Simple rules alone** | 15 right |
-| **Crash test, 300 payments** | 46 workers killed, 0 payments lost, 0 answers saved two times |
+| **Crash test, 300 payments** | 46 workers killed, 0 payments lost, 0 answers saved twice |
 | **Tests** | 57, and they run on GitHub after every push |
 
 ### Built with
@@ -69,18 +69,21 @@ A wrong match costs more than no match. If the money goes to the wrong order, on
 
 Follow one payment. Nolan paid 38.80 euro and wrote only the word "blanket".
 
-- **The rules look first.** There is no order number in the note, so they can not match it and pass it on.
+- **The rules look first.** There is no order number in the note, so they cannot match it and pass it on.
 - **The AI reads it.** It finds an order for a blanket, number 2045, and suggests it. It sounds sure.
 - **The checks try to break the suggestion.** Order 2045 exists and fits. But order 2046 fits just as well. So nobody can know which one Nolan meant.
 - **The answer becomes "not sure".** The payment goes to a person, together with the most likely orders. The person can ask Nolan, and no money is in the wrong place.
 
-These are the same steps in the code:
+<details>
+<summary><b>The same steps in the code</b></summary>
 
 1. `rules.sql` matches a payment when the order number, the amount and the name are all the same.
 2. In a shop with more than 50 orders, `find_orders.py` picks up to 20 possible orders for each payment. Orders get points for each word they share with the payment, and a rare word gives more points. One letter counts too, so "Lena F" can find Lena Fischer. If the customer used another word for the item, `meaning.py` finds the closest item with a small AI model, so "knapsack" finds a backpack.
 3. `ask_ai.py` sends the other payments to the AI, one by one. The AI suggests an order and says what the problem is.
 4. `checks.py` checks every suggestion. Does the order exist? Is the amount right? Does the name fit? Was the order already paid? Does another order fit just as well? If something is wrong, the answer becomes "not sure" and a person looks at it.
-5. A person decides about "not sure" payments in the app. The most likely orders come first, and the program counts the money. The AI can not change a choice of a person.
+5. A person decides about "not sure" payments in the app. The most likely orders come first, and the program counts the money. The AI cannot change what a person has decided.
+
+</details>
 
 The program always counts the money again, because the AI once invented a payment of 5 euro to make the numbers fit.
 
@@ -94,7 +97,7 @@ The final exam has 47 new payments with new customers, new items and new kinds o
 | Rules and AI, no checks | 41, 42, 41 | 5, 4, 5 | 1, 1, 1 |
 | **Rules, AI and checks** | **43, 44, 43** | **0, 0, 0** | 4, 3, 4 |
 
-"No answer" means that a person has to look at the payment. Nobody can match 4 of the payments for sure. For example, "Peter" pays for a cap, and two customers called Peter ordered one. There, "not sure" counts as the right answer.
+"No answer" means that a person has to look at the payment. Nobody can match 4 of the payments with certainty. For example, "Peter" pays for a cap, and two customers called Peter ordered one. There, "not sure" counts as the right answer.
 
 If the shop used only the simple rules, 27 customers who already sent money would get a reminder. With this tool it is 2 or 3, and a person sees these payments first.
 
@@ -159,7 +162,7 @@ These payments are from the first exam run. They show better than any score what
 | Peter, 12.60 euro, "cap" | Order 2048, all fine | Order 2047 fits too | A person decides. Right, two customers are called Peter |
 | Rohan Gupta, 53.40 euro, "order 2039" | "matches order 2039 exactly in name, amount, and item" | The money does not fit. The order costs 54.90 | A person decides. The AI did not see that 1.50 euro is missing |
 | Burke Declan, 128.00 euro, "for the jacket" | Order 2038, all fine | Order 2038 is already paid | A person decides. He paid the same order twice |
-| Hannah Schmidt, 83.70 euro, "order 2042" | Order 2024, wrong amount | The amount is exactly right, so "wrong amount" can not be true | A person decides. The AI found the right order, but named a problem that is not there |
+| Hannah Schmidt, 83.70 euro, "order 2042" | Order 2024, wrong amount | The amount is exactly right, so "wrong amount" cannot be true | A person decides. The AI found the right order, but named a problem that is not there |
 
 The last row shows the price of being careful. The order was right, and a person has to look at it anyway. I accept this, because one more look costs a minute and a wrong match can cost a customer.
 
@@ -186,7 +189,7 @@ I tested this with 300 payments and a pretend AI. Every second one of 5 workers 
 |---|---|
 | Workers killed | 46 |
 | **Payments lost** | **0** |
-| **Answers saved two times** | **0** |
+| **Answers saved twice** | **0** |
 | Questions asked again | 35 |
 
 The pretend AI needs half a second for each payment. A real AI is slower and has a limit for each minute, so this shows only that the list is not the slow part:
@@ -218,7 +221,7 @@ Run both tests:
 | The AI suggests, normal code decides | The AI once matched two different people and said that the name fits | Trusting the AI when it sounds sure |
 | "Not sure" is a real answer | A wrong match is found late or never | Always giving an answer |
 | The list of jobs is in PostgreSQL | The answer and the end of the job can be saved together, and there is one program less to run | Redis or another extra program |
-| Each visitor has an own schema | The old SQL did not have to change at all | A visitor column in every table |
+| Each visitor has its own schema | The old SQL did not have to change at all | A visitor column in every table |
 | Search only for more than 50 orders | The exam showed that search makes a small shop worse | Using search because everybody does it |
 | The exam is on GitHub before the first run | Nobody can say that I changed something afterwards | Showing only the practice score |
 
@@ -236,8 +239,8 @@ The full story, with every step, is in [notes.md](notes.md).
 
 - All data is made up, by the same person who built the tool. Real bank data will be messier.
 - In a big shop more payments go to a person, because the AI is more careful when it reads orders from the search.
-- The app has no login. Each browser gets its own shop, and it is removed after a day.
-- It needs about 6 to 10 seconds for each payment that the rules can not match.
+- The app has no login. Each browser gets its own shop, which is removed after a day.
+- It needs about 6 to 10 seconds for each payment that the rules cannot match.
 - It does not see that an order was paid twice if the second payment has no order number. It says "not sure" there.
 
 ## What comes next
@@ -292,7 +295,7 @@ The app starts two workers itself. More workers can run as their own program:
 .venv/bin/python worker.py 5
 ```
 
-`visitors.py` gives each visitor an own shop, so two people can use the app together and never see each other's payments. Each shop is a separate schema in the same database.
+`visitors.py` gives each visitor their own shop, so two people can use the app together and never see each other's payments. Each shop is a separate schema in the same database.
 
 <details>
 <summary><b>Settings for running it online</b></summary>
@@ -390,7 +393,7 @@ Run the tests. They need no AI. The tests of the app need the database, and they
 | `find_orders.py`, `meaning.py` | Find possible orders in a big shop, by word and by meaning |
 | `app.py`, `web/index.html` | The server and the page |
 | `jobs.py`, `worker.py` | The list of payments and the workers that take them |
-| `visitors.py` | Gives each visitor an own shop and counts the questions |
+| `visitors.py` | Gives each visitor their own shop and counts the questions |
 | `tables.sql`, `database.py`, `load_data.py` | Make the tables, open the database and fill it |
 | `match_payments.py` | Runs the rules in the terminal and shows what is left |
 | `make_data.py`, `make_exam.py`, `make_big_shop.py` | Make the practice data, the exam and the shop with 5,000 orders |
@@ -453,9 +456,9 @@ erDiagram
     }
 ```
 
-- **Money is `numeric(10, 2)`,** never a float, so a cent can not get lost in rounding.
+- **Money is `numeric(10, 2)`,** never a float, so a cent cannot get lost in rounding.
 - **One payment can have two rows in `results`,** because a customer can pay two orders together.
-- **The database refuses the same answer two times.** There is a unique rule on payment and order. Even if my program has a mistake, the table stays right.
+- **The database refuses the same answer twice.** There is a unique rule on payment and order. Even if my program has a mistake, the table stays right.
 - **`why` says why a person must look.** The page shows this text next to the payment.
 
 </details>
@@ -561,7 +564,7 @@ It must answer in exactly three lines: `reason`, `orders` and `problem`. The pro
 <details>
 <summary><b>Safety in the online app</b></summary>
 
-- **Every visitor has an own shop.** A cookie remembers which one. JavaScript can not read this cookie, and the program accepts only names that it could have made itself.
+- **Every visitor has their own shop.** A cookie remembers which one. JavaScript cannot read this cookie, and the program accepts only names that it could have made itself.
 - **Old shops go away.** A shop is removed after 24 hours, and there are never more than about 300.
 - **There is a limit for the AI.** A question is counted before the AI gets it. If it were counted after the answer, many people could ask at the same moment and pass the limit.
 - **Text from a customer never becomes a database command.** All values go to the database separately from the SQL.
@@ -571,17 +574,22 @@ It must answer in exactly three lines: `reason`, `orders` and `problem`. The pro
 
 ## What the tests check
 
+<details>
+<summary><b>See the tests</b></summary>
+
 57 tests run after every push, on a new and empty database. They need no AI, because a pretend one gives the answers.
 
 | File | Tests | Examples |
 |---|---|---|
-| `test_app.py` | 19 | Two visitors never see each other's payments. A person can not choose an order that does not exist. The app goes on without the AI when the limit is reached |
+| `test_app.py` | 19 | Two visitors never see each other's payments. A person cannot choose an order that does not exist. The app goes on without the AI when the limit is reached |
 | `test_checks.py` | 17 | An invented order is not used. Two customers called Tom give "not sure". A broken answer is not used |
 | `test_jobs.py` | 11 | Many workers do each payment once. A dead worker loses nothing. A late answer of a slow worker is not saved |
 | `test_find_orders.py` | 5 | A rare name wins over a common item. "Lena F" finds Lena Fischer |
 | `test_meaning.py` | 5 | The closest item is picked, and nothing is picked when all are far away |
 
 The crash test is separate, because it takes longer. It kills real programs, not pretend ones.
+
+</details>
 
 <details>
 <summary><b>Words used here</b></summary>
@@ -591,8 +599,9 @@ The crash test is separate, because it takes longer. It kills real programs, not
 | Reconcile | Find out which payment belongs to which order |
 | Worker | A program that takes one payment from the list, finishes it and takes the next one |
 | Transaction | Several changes in a database that are saved together, or not at all |
-| Schema | Like an own folder inside a database |
+| Schema | Like a separate folder inside a database |
 | Retrieval, RAG | First search for the right pieces of text, then give only those to the AI |
 | Embedding | A list of numbers that stands for the meaning of a text. Similar meaning, similar numbers |
 
 </details>
+
